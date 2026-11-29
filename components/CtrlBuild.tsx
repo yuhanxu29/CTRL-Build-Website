@@ -354,7 +354,19 @@ export default class CtrlBuild extends React.Component<any, any> {
     };
     this.onResize = function () {
       self.resize();
+      self.holdFaq();
     };
+  }
+
+  /* Keep the FAQ list as tall as the full, unfiltered list, so filtering never changes the
+     section's height and nothing on screen shifts. */
+  holdFaq() {
+    var r = this.el.root,
+      list = r ? r.querySelector('.qa-list') : null;
+    if (!list) return;
+    if (this.state.cat !== 'All' || (this.state.q || '').trim()) return;
+    list.style.minHeight = '';
+    list.style.minHeight = list.offsetHeight + 'px';
   }
 
   stageMode() {
@@ -474,6 +486,10 @@ export default class CtrlBuild extends React.Component<any, any> {
     this.setupDeal();
     this.applyShow(this.manualP);
     this.typeTrack(null);
+    this.holdFaq();
+    setTimeout(function () {
+      self.holdFaq();
+    }, 1200);
     this.setState({ sysRM: !!(this.mq && this.mq.matches) }, function () {
       self.syncMotion();
     });
@@ -481,6 +497,7 @@ export default class CtrlBuild extends React.Component<any, any> {
 
   componentDidUpdate(pp, ps) {
     this.collect();
+    if (ps.cat !== this.state.cat || ps.q !== this.state.q || ps.open !== this.state.open) this.holdFaq();
     if (this.isRM(ps, pp) !== this.isRM()) this.syncMotion();
     if (this.isRM() && ps.track !== this.state.track) this.typeTrack(null);
     else if (pp.stage !== this.props.stage) this.applyShow(this.lastP < 0 ? this.manualP : this.lastP, true);
@@ -1881,6 +1898,16 @@ export default class CtrlBuild extends React.Component<any, any> {
           url: c[4],
           ig: ig,
           handle: hd,
+          posts: [0, 1, 2].map(function (k) {
+            var list = (self.props.posts && self.props.posts[c[0].toLowerCase()]) || [],
+              po = list[k] || {};
+            return {
+              href: po.href || ig,
+              img: po.img || '',
+              alt: po.alt || c[0] + ' Instagram post',
+              label: k === 0 ? 'Pinned post' : 'Latest post',
+            };
+          }),
           alt: c[0] + ' logo',
           op: i < 2 ? '+' : '=',
         };
@@ -2876,18 +2903,13 @@ export default class CtrlBuild extends React.Component<any, any> {
                         <div className="hz-right">
                           <p className="mono hz-feed">Latest on Instagram · {c.handle}</p>
                           <div className="posts">
-                            <a className="post" href={c.ig} target="_blank" rel="noopener">
-                              <span className="post-ph mono">Pinned post</span>
-                              <span className="vh"> on {c.short} Instagram, opens in a new tab</span>
-                            </a>
-                            <a className="post" href={c.ig} target="_blank" rel="noopener">
-                              <span className="post-ph mono">Latest post</span>
-                              <span className="vh"> on {c.short} Instagram, opens in a new tab</span>
-                            </a>
-                            <a className="post" href={c.ig} target="_blank" rel="noopener">
-                              <span className="post-ph mono">Latest post</span>
-                              <span className="vh"> on {c.short} Instagram, opens in a new tab</span>
-                            </a>
+                            {c.posts.map((po: any, poIdx: number) => (
+                              <a className={`post ${po.img ? 'has-img' : ''}`} href={po.href} target="_blank" rel="noopener" key={poIdx}>
+                                {po.img && <img src={po.img} alt={po.alt} loading="lazy" />}
+                                {!po.img && <span className="post-ph mono">{po.label}</span>}
+                                <span className="vh"> on {c.short} Instagram, opens in a new tab</span>
+                              </a>
+                            ))}
                           </div>
                         </div>
                       </div>

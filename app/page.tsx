@@ -11,6 +11,18 @@ const CLUB_LINKS = {
   rcvcIg: 'https://www.instagram.com/rcvcuoft/',
 };
 
+/**
+ * Instagram posts shown in each club's panel, newest first, up to three per club.
+ * `href` is the post link; `img` is an image saved under public/posts/ (for example '/posts/rceo-1.jpg').
+ * A club with no posts listed shows placeholder tiles that link to its profile.
+ */
+type ClubPost = { href: string; img: string; alt: string };
+const CLUB_POSTS: Record<'rceo' | 'rcig' | 'rcvc', ClubPost[]> = {
+  rceo: [],
+  rcig: [],
+  rcvc: [],
+};
+
 export default function Page() {
-  return <CtrlBuild {...CLUB_LINKS} />;
+  return <CtrlBuild {...CLUB_LINKS} posts={CLUB_POSTS} />;
 }
