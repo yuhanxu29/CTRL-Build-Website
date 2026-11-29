@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     url: SITE,
     title: 'CTRL Build: Build boldly',
     description: 'A one-day commerce hackathon in Toronto. March 2027, 10:00 to 20:00. No code required.',
-    images: ['/og.jpg'],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'CTRL Build. Build it. Pitch it.' }],
   },
   twitter: { card: 'summary_large_image' },
 };

@@ -40,5 +40,4 @@ This repo is connected to the Vercel project `ctrl-build`. Every push to `main` 
 
 - "Get notified" and "Send us this receipt" open the visitor's email app. There is no sign-up form or mailing list behind them yet.
 - Replace placeholders: the Instagram post tiles, the RCIG and RCVC Instagram handles and the RCVC link (`app/page.tsx`), sample briefs, prize amounts.
-- `public/og.jpg` (the link-preview image) still shows the previous design.
 - If the site moves to a paid domain, update `SITE` in `app/layout.tsx`.
