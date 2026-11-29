@@ -1,0 +1,3027 @@
+// @ts-nocheck
+'use client';
+/*
+ * CTRL Build, the whole page: markup, state and the scroll-driven effects.
+ * Ported from the design canvas. Styles live in app/globals.css.
+ * The effect code drives the DOM directly (refs, classList, inline transforms) inside one
+ * requestAnimationFrame loop, so it is deliberately not type-checked.
+ */
+import React from 'react';
+
+export default class CtrlBuild extends React.Component<any, any> {
+  static defaultProps = { motion: 'full', stage: 'people' };
+  [key: string]: any;
+  constructor(props: any) {
+    super(props);
+    this.state = Object.assign({}, this.state || {}, {
+      calm: false,
+      sysRM: false,
+      menu: false,
+      live: false,
+      claimed: -1,
+      prize: -1,
+      memoN: 0,
+      autoT: true,
+      track: 0,
+      tier: 0,
+      q: '',
+      cat: 'All',
+      open: 'what',
+      peek: 0,
+    });
+    var self = this;
+    this.el = {};
+    var s = function (k) {
+      return function (el) {
+        self.el[k] = el;
+      };
+    };
+    [
+      'Root',
+      'HzFlood',
+      'Foot',
+      'Hz',
+      'HzPin',
+      'HzTrack',
+      'MonName',
+      'MonDesc',
+      'Ts',
+      'Clubs',
+      'TierKeys',
+      'Podium',
+      'Hero',
+      'Pile',
+      'Desk',
+      'Show',
+      'Pin',
+      'Clock',
+      'Range',
+      'Stage',
+      'Strip',
+      'Cta',
+      'NavLogo',
+      'HeroLogo',
+      'FootLogo',
+    ].forEach(function (k) {
+      self['set' + k] = s(k.charAt(0).toLowerCase() + k.slice(1));
+    });
+    this.keyDefs = [
+      ['Esc', 'l'],
+      ['Tab', 's'],
+      ['Shift', 'l'],
+      ['Ctrl', 'a'],
+      ['Z', 'l'],
+      ['Enter', 'i'],
+      ['git push', 's'],
+      ['MVP', 'a'],
+      ['Ask', 'l'],
+      ['$', 's'],
+      ['Pitch', 'i'],
+      ['Q&A', 'l'],
+      ['Demo', 'a'],
+      ['Ship', 's'],
+    ];
+    this.keyEls = [];
+    this.bodies = [];
+    this.keyRefs = this.keyDefs.map(function (_, i) {
+      return function (el) {
+        self.keyEls[i] = el;
+      };
+    });
+    this.keyDown = this.keyDefs.map(function (_, i) {
+      return function (e) {
+        self.onKeyPointerDown(i, e);
+      };
+    });
+    this.keyTap = this.keyDefs.map(function (_, i) {
+      return function (e) {
+        self.onKeyTap(i, e);
+      };
+    });
+    this.briefs = [
+      { sector: 'Fintech', title: 'Cut sign-up drop-off for first-time investors' },
+      { sector: 'Health', title: 'Turn clinic wait times into a better patient experience' },
+      { sector: 'Consumer', title: 'Price a subscription students will actually keep' },
+    ];
+    this.cardEls = [];
+    this.cardRefs = this.briefs.map(function (_, i) {
+      return function (el) {
+        self.cardEls[i] = el;
+      };
+    });
+    this.cardDown = this.briefs.map(function (_, i) {
+      return function (e) {
+        self.onCardDown(i, e);
+      };
+    });
+    this.cardClaim = this.briefs.map(function (_, i) {
+      return function () {
+        self.claimCard(i);
+      };
+    });
+    this.sched = [
+      ['10:00', 'Opening bell', 0],
+      ['12:30', 'Lunch and mentor rounds', 150],
+      ['14:00', 'Pitch workshop', 240],
+      ['16:00', 'Pencils down', 360],
+      ['17:00', 'Demo Day', 420],
+      ['19:15', 'Closing bell', 555],
+      ['20:00', 'Lights out', 600],
+    ];
+    this.trackDefs = [
+      ['Consumer and retail', 'Things people buy, browse, try on and return. Shops, brands, loyalty, the checkout line.'],
+      ['Future of work', 'How people find jobs, learn on the job and get things done with the teams they have.'],
+      ['Fintech and payments', 'Money in, money out, fewer headaches. Saving, spending, investing, getting paid.'],
+      ['Social impact', 'Problems where the win is counted in people helped, and the model still has to hold up.'],
+      ['Open track', 'Got an idea that fits nowhere else? This is the spacebar. Use it.'],
+    ];
+    this.tierDefs = [
+      ['Title', '$10,000', 'Presented by you'],
+      ['Gold', '$5,000', 'Your challenge, your judge'],
+      ['Silver', '$2,500', 'Booth and resumes'],
+      ['Community', '$1,000', 'Mentor seat'],
+      ['In-kind', 'Any amount', "Let's talk"],
+    ];
+    this.faqDefs = [
+      [
+        'what',
+        'Basics',
+        'What is CTRL Build?',
+        'A one-day commerce hackathon run by three Rotman Commerce student clubs: RCEO, RCIG and RCVC. Teams build a working prototype for a real company problem, then pitch it to investors.',
+      ],
+      ['cost', 'Basics', 'Does it cost anything?', 'No. It is free, and lunch and dinner are included.'],
+      [
+        'when',
+        'Basics',
+        'When and where is it?',
+        'In Toronto, in March 2027, from 10:00 to 20:00. We will share the exact date and room when applications open.',
+      ],
+      [
+        'who',
+        'Applying',
+        'Who can apply?',
+        'University students. You do not need to be in commerce, and you do not need to have done a hackathon before.',
+      ],
+      ['open', 'Applying', 'When do applications open?', 'In January. Email ctrlbuildto@gmail.com and we will tell you the day they do.'],
+      [
+        'code',
+        'Applying',
+        'Do I need to know how to code?',
+        'No code required. Judges care whether the idea works as a business, not how hard it was to build.',
+      ],
+      ['team', 'Applying', 'How big are teams?', '3 or 4 people. Somewhere between 150 and 200 students will be in the room.'],
+      [
+        'build',
+        'The day',
+        'What do we actually build?',
+        'A working prototype for a real company problem, something people can click through, plus the pitch that goes with it. Pencils go down at 16:00 and Demo Day starts at 17:00.',
+      ],
+      ['night', 'The day', 'Is it overnight?', 'No. It starts at 10:00 and the lights go out at 20:00. Sleep in your own bed.'],
+      [
+        'spons',
+        'Sponsors',
+        'How can my company get involved?',
+        'There are five tiers, from a mentor seat to presenting the whole event, plus in-kind support. Pick one in the sponsors section or email ctrlbuildto@gmail.com.',
+      ],
+    ];
+    this.paths = [
+      [
+        [0, -8],
+        [45, 18],
+        [140, 18],
+        [170, 56],
+        [240, 56],
+        [252, 40],
+        [360, 40],
+        [380, 30],
+        [540, 30],
+        [555, 46],
+        [590, 46],
+        [600, 106],
+      ],
+      [
+        [0, -14],
+        [52, 25],
+        [140, 25],
+        [172, 63],
+        [240, 63],
+        [255, 47],
+        [360, 47],
+        [382, 37],
+        [540, 37],
+        [555, 40],
+        [590, 40],
+        [600, 112],
+      ],
+      [
+        [0, -20],
+        [58, 32],
+        [140, 32],
+        [174, 70],
+        [240, 70],
+        [258, 54],
+        [360, 54],
+        [384, 62],
+        [540, 62],
+        [555, 54],
+        [590, 54],
+        [600, 118],
+      ],
+      [
+        [0, -26],
+        [64, 39],
+        [140, 39],
+        [176, 77],
+        [240, 77],
+        [260, 61],
+        [360, 61],
+        [386, 69],
+        [540, 69],
+        [555, 60],
+        [590, 60],
+        [600, 124],
+      ],
+      [
+        [0, 112],
+        [120, 112],
+        [150, 86],
+        [232, 86],
+        [256, 112],
+        [600, 112],
+      ],
+    ];
+    this.prevX = [];
+    this.prizeDefs = [
+      ['2nd', 'Second place', 'h2', 0.15, 'Also February. Sorry.'],
+      ['1st', 'First place', 'h1', 0.32, 'February. Worth the wait, promise.'],
+      ['3rd', 'Third place', 'h3', 0, 'Yep, February too.'],
+      ['Sponsor pick', 'Best sponsor solution', 'w', 0, 'For the team that cracks a partner brief. Details in February.'],
+      ['Room vote', "People's choice", 'w', 0, 'Voted by the room on the day. Details in February.'],
+    ];
+    this.cats = ['All', 'Basics', 'Applying', 'The day', 'Sponsors'];
+    this.manualP = 0.6;
+    this.lastP = -1;
+    this.raf = 0;
+    this.frameN = 0;
+    this.drag = null;
+    this.cardDrag = null;
+    this.lastMoved = 0;
+    this.push = { x: 0, y: 0, t: 0 };
+    this.stampN = 0;
+    this.onTap = function (e) {
+      self.tap(e);
+    };
+    this.onKey = function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B')) {
+        e.preventDefault();
+        self.ctrlB();
+      }
+    };
+    this.pressGhosts = function () {
+      if (self.isRM()) return;
+      var r = self.el.root;
+      if (!r) return;
+      Array.prototype.forEach.call(r.querySelectorAll('.ghosts .ghost, .bd i'), function (gh, i) {
+        setTimeout(function () {
+          gh.classList.remove('ghost-down');
+          void gh.offsetWidth;
+          gh.classList.add('ghost-down');
+          setTimeout(function () {
+            gh.classList.remove('ghost-down');
+          }, 440);
+        }, i * 30);
+      });
+    };
+    this.pressLogo = function () {
+      self.ctrlB();
+    };
+    this.pressHome = function () {
+      var el = self.el.navLogo;
+      if (el) {
+        el.classList.add('is-pressed');
+        setTimeout(function () {
+          el.classList.remove('is-pressed');
+        }, 320);
+      }
+      self.pressGhosts();
+      self.cbT = 0;
+      self.jumpTo('top');
+    };
+    this.toTop = function () {
+      self.jumpTo('top');
+    };
+    this.toggleMotion = function () {
+      self.setState({ calm: !self.state.calm });
+    };
+    this.toggleMenu = function () {
+      self.setState({ menu: !self.state.menu });
+    };
+    this.closeMenu = function () {
+      self.setState({ menu: false });
+    };
+    this.setQ = function (e) {
+      self.setState({ q: e.target.value });
+    };
+    this.lucky = function () {
+      var ids = self.faqDefs
+        .map(function (f) {
+          return f[0];
+        })
+        .filter(function (id) {
+          return id !== self.state.open;
+        });
+      self.setState({ cat: 'All', q: '', open: ids[Math.floor(Math.random() * ids.length)] });
+      setTimeout(function () {
+        var r = self.el.root,
+          el = r ? r.querySelector('.qa.is-open') : null;
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: self.isRM() ? 'auto' : 'smooth' });
+      }, 80);
+    };
+    this.peek = function () {
+      self.setState({ peek: self.state.peek + 1 });
+    };
+    this.onScrub = function (e) {
+      self.scrubTo(+e.target.value / 680);
+    };
+    this.pilePush = function (e) {
+      self.onPilePush(e);
+    };
+    this.onWinMove = function (e) {
+      self.winMove(e);
+    };
+    this.onWinUp = function (e) {
+      self.winUp(e);
+    };
+    this.onResize = function () {
+      self.resize();
+    };
+  }
+
+  stageMode() {
+    return this.props.stage === 'plain' ? 'plain' : 'people';
+  }
+  stageClass() {
+    var v = this.stageMode();
+    return v === 'plain' ? '' : 'has-people';
+  }
+  tap(e) {
+    if (this.isRM()) return;
+    var root = this.el.root,
+      t = e.target;
+    if (!root || !t || !t.closest) return;
+    if (t.closest('.pk, .pile, .card, input, label, .stage')) return;
+    var fkh = t.closest('.fk');
+    if (fkh && !fkh.classList.contains('gap')) {
+      fkh.classList.add('hit');
+      setTimeout(function () {
+        fkh.classList.remove('hit');
+      }, 160);
+      return;
+    }
+    var tsr = t.closest('.ts-row');
+    if (tsr) {
+      tsr.classList.toggle('peek');
+      return;
+    }
+    var gh = t.closest('.ghost');
+    if (gh) {
+      gh.classList.remove('ghost-down');
+      void gh.offsetWidth;
+      gh.classList.add('ghost-down');
+      setTimeout(function () {
+        gh.classList.remove('ghost-down');
+      }, 440);
+      return;
+    }
+    var hit = t.closest('a, button');
+    if (hit) {
+      hit.classList.remove('tapped');
+      void hit.offsetWidth;
+      hit.classList.add('tapped');
+      setTimeout(function () {
+        hit.classList.remove('tapped');
+      }, 260);
+      return;
+    }
+    var stamps = root.querySelectorAll('[data-stamp]');
+    if (!stamps.length) return;
+    var el = stamps[this.stampN % stamps.length];
+    this.stampN++;
+    var rr = root.getBoundingClientRect();
+    el.classList.remove('go');
+    void el.offsetWidth;
+    el.style.left = e.clientX - rr.left + 'px';
+    el.style.top = e.clientY - rr.top + 'px';
+    el.classList.toggle('on-dark', !!t.closest('.dk, .cta'));
+    el.classList.add('go');
+  }
+  typeTrack(dt, vh, v) {
+    var nm = this.el.monName,
+      ds = this.el.monDesc;
+    if (!nm || !ds) return;
+    var T = this.trackDefs[this.state.track],
+      name = T[0].toLowerCase().replace(/ /g, '_'),
+      desc = T[1];
+    if (this.tyKey !== this.state.track) {
+      this.tyKey = this.state.track;
+      this.tyN = 0;
+      this.tyD = 0;
+    }
+    if (this.isRM() || dt === null) {
+      nm.textContent = name;
+      ds.textContent = desc;
+      return;
+    }
+    this.tyN = Math.min(name.length, this.tyN + dt * 34);
+    if (this.tyN >= name.length) this.tyD = Math.min(desc.length, this.tyD + dt * 70);
+    nm.textContent = name.slice(0, Math.floor(this.tyN));
+    ds.textContent = desc.slice(0, Math.floor(this.tyD));
+    var sec = this.el.monName.closest('section');
+    if (this.state.autoT && sec) {
+      var r = sec.getBoundingClientRect(),
+        inView = r.top < v.top + vh * 0.7 && r.bottom > v.top + vh * 0.3;
+      if (inView && this.tyD >= desc.length) {
+        this.autoWait = (this.autoWait || 0) + dt;
+        if (this.autoWait > 2.2) {
+          this.autoWait = 0;
+          this.setState({ track: (this.state.track + 1) % this.trackDefs.length });
+        }
+      }
+    }
+  }
+  isRM(st, pr) {
+    st = st || this.state;
+    pr = pr || this.props;
+    return !!(st.calm || st.sysRM || pr.motion === 'calm');
+  }
+
+  componentDidMount() {
+    var self = this;
+    this.mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this.onMQ = function () {
+      self.setState({ sysRM: !!(self.mq && self.mq.matches) });
+    };
+    if (this.mq) {
+      if (this.mq.addEventListener) this.mq.addEventListener('change', this.onMQ);
+      else if (this.mq.addListener) this.mq.addListener(this.onMQ);
+    }
+    window.addEventListener('pointermove', this.onWinMove);
+    window.addEventListener('pointerup', this.onWinUp);
+    window.addEventListener('pointercancel', this.onWinUp);
+    window.addEventListener('resize', this.onResize);
+    window.addEventListener('keydown', this.onKey);
+    this.collect();
+    this.setupDeal();
+    this.applyShow(this.manualP);
+    this.typeTrack(null);
+    this.setState({ sysRM: !!(this.mq && this.mq.matches) }, function () {
+      self.syncMotion();
+    });
+  }
+
+  componentDidUpdate(pp, ps) {
+    this.collect();
+    if (this.isRM(ps, pp) !== this.isRM()) this.syncMotion();
+    if (this.isRM() && ps.track !== this.state.track) this.typeTrack(null);
+    else if (pp.stage !== this.props.stage) this.applyShow(this.lastP < 0 ? this.manualP : this.lastP, true);
+  }
+
+  componentWillUnmount() {
+    this.stopLoop();
+    if (this.dealIO) {
+      this.dealIO.disconnect();
+      this.dealIO = null;
+    }
+    if (this.mq) {
+      if (this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMQ);
+      else if (this.mq.removeListener) this.mq.removeListener(this.onMQ);
+    }
+    window.removeEventListener('pointermove', this.onWinMove);
+    window.removeEventListener('pointerup', this.onWinUp);
+    window.removeEventListener('pointercancel', this.onWinUp);
+    window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('keydown', this.onKey);
+  }
+
+  collect() {
+    var r = this.el.root;
+    if (!r) return;
+    var q = function (sel) {
+      return Array.prototype.slice.call(r.querySelectorAll(sel));
+    };
+    this.fxY = q('.hero [data-ry]');
+    this.fxX = q('.hero [data-rx]');
+    this.fxC = q('[data-cx]');
+    this.pg = q('main > section').concat(q('.foot'));
+    this.bd = r.querySelector('.bd');
+    this.bdk = q('.bd i');
+    this.sps = q('[data-sp]');
+    this.secEls = ['what', 'challenges', 'schedule', 'tracks', 'prizes', 'sponsors', 'faq', 'clubs'].map(function (id) {
+      return r.querySelector('#' + id);
+    });
+    this.rows = q('.cc-row');
+    this.scenes = q('[data-scene]');
+    this.seats = q('.seat');
+    this.schedRows = q('.sched-row');
+    this.rise = q('[data-rise]');
+    this.ckeys = q('[data-ck]');
+    this.fks = q('[data-fk]');
+    this.hzPanels = q('[data-hp]');
+    this.hzDots = q('[data-hd]');
+    this.hzRail = r.querySelector('[data-hrail]');
+    this.tsRows = q('[data-tr]');
+    this.tsStamp = r.querySelector('.ts-stamp');
+    this.cops = q('[data-cop]');
+    this.cres = r.querySelector('[data-cres]');
+    this.cbg = q('[data-cbx]');
+    this.ppl = q('.ppl');
+    this.tube = r.querySelector('.tube');
+    this.lo = {
+      out: r.querySelector('.scene-out'),
+      logo: r.querySelector('[data-lo="logo"]'),
+      h: r.querySelector('[data-lo="h"]'),
+      t: r.querySelector('[data-lo="t"]'),
+      m: r.querySelector('[data-lo="m"]'),
+    };
+    this.sunEl = r.querySelector('[data-sun]');
+    this.rail = r.querySelector('[data-rail]');
+    this.track = r.querySelector('[data-strip]');
+  }
+
+  syncMotion() {
+    var self = this;
+    if (this.isRM()) {
+      this.stopLoop();
+      this.resetFx();
+      if (this.state.live) this.setState({ live: false });
+      this.applyShow(this.manualP, true);
+      this.typeTrack(null);
+    } else if (!this.state.live) {
+      this.measureKeys();
+      this.setState({ live: true }, function () {
+        self.dropIn();
+        self.lastP = -1;
+        self.startLoop();
+      });
+    } else {
+      this.startLoop();
+    }
+  }
+
+  resetFx() {
+    (this.fxY || []).concat(this.fxX || [], this.fxC || []).forEach(function (el) {
+      el.style.transform = '';
+    });
+    (this.rows || []).forEach(function (row) {
+      ['--t', '--s', '--o', '--i', '--b', '--u'].forEach(function (k) {
+        row.style.removeProperty(k);
+      });
+      var lg = row.querySelector('.logo');
+      if (lg) {
+        lg.classList.remove('is-pressed');
+        lg.classList.remove('hold-c');
+      }
+    });
+    if (this.track) this.track.style.transform = '';
+    (this.cardEls || []).forEach(function (c) {
+      if (c) c.style.transform = '';
+    });
+    if (this.dealIO) {
+      this.dealIO.disconnect();
+      this.dealIO = null;
+    }
+    (this.dealCards || []).forEach(function (c) {
+      c.style.opacity = '';
+    });
+    (this.rise || []).forEach(function (el) {
+      el.style.transform = '';
+    });
+    this.flowOff();
+    if (this.el.tierKeys) this.el.tierKeys.style.removeProperty('--t');
+    (this.ckeys || []).concat(this.cops || [], this.cbg || []).forEach(function (el) {
+      el.style.transform = '';
+      el.style.opacity = '';
+      el.classList.remove('is-pressed');
+    });
+    if (this.cres) {
+      this.cres.style.transform = '';
+      this.cres.style.opacity = '';
+    }
+    (this.tsRows || []).forEach(function (el) {
+      el.style.removeProperty('--d');
+    });
+    (this.fks || []).forEach(function (el) {
+      el.classList.remove('blank');
+      el.classList.remove('hit');
+    });
+    if (this.el.hzTrack) this.el.hzTrack.style.transform = '';
+    if (this.el.hzFlood) this.el.hzFlood.style.opacity = '';
+    if (this.el.hzPin) this.el.hzPin.classList.remove('is-light');
+    (this.hzPanels || []).forEach(function (el) {
+      Array.prototype.forEach.call(el.querySelectorAll('.hz-logo, .hz-ghost, .post'), function (x) {
+        x.style.transform = '';
+        x.style.opacity = '';
+      });
+      Array.prototype.forEach.call(el.querySelectorAll('.hz-lt'), function (x) {
+        x.style.transform = 'translateY(' + x.getAttribute('data-y') + 'px) rotate(' + x.getAttribute('data-r') + 'deg)';
+      });
+    });
+    if (this.tsStamp) {
+      this.tsStamp.style.removeProperty('--sc');
+      this.tsStamp.style.removeProperty('--so');
+    }
+    (this.keyEls || []).forEach(function (k) {
+      if (k) k.style.transform = '';
+    });
+  }
+
+  /* ---------- keycap physics ---------- */
+  measureKeys() {
+    var self = this;
+    var pile = this.el.pile;
+    if (!pile) return;
+    this.W = pile.clientWidth;
+    this.H = pile.clientHeight;
+    this.bodies = this.keyEls.map(function (el, i) {
+      return {
+        x: el ? el.offsetLeft : 0,
+        y: el ? el.offsetTop : 0,
+        w: el ? el.offsetWidth : 60,
+        h: el ? el.offsetHeight : 54,
+        vx: 0,
+        vy: 0,
+        a: 0,
+        drag: false,
+        cool: 0,
+      };
+    });
+  }
+  dropIn() {
+    var self = this;
+    this.bodies.forEach(function (b, i) {
+      b.y -= 420 + i * 46;
+      b.vx = (Math.random() - 0.5) * 120;
+    });
+    this.renderBodies();
+  }
+  resize() {
+    var pile = this.el.pile;
+    if (!pile || !this.state.live) return;
+    this.W = pile.clientWidth;
+    this.H = pile.clientHeight;
+    var W = this.W;
+    this.bodies.forEach(function (b) {
+      if (b.x + b.w > W) b.x = Math.max(0, W - b.w);
+    });
+  }
+  renderBodies() {
+    var els = this.keyEls;
+    this.bodies.forEach(function (b, i) {
+      var el = els[i];
+      if (el) el.style.transform = 'translate3d(' + b.x.toFixed(1) + 'px,' + b.y.toFixed(1) + 'px,0) rotate(' + b.a.toFixed(3) + 'rad)';
+    });
+  }
+  step(dt) {
+    var B = this.bodies,
+      W = this.W,
+      H = this.H,
+      g = 2400,
+      e = 0.28,
+      n = B.length,
+      i,
+      j,
+      it;
+    for (i = 0; i < n; i++) {
+      var b = B[i];
+      b.ground = false;
+      if (b.drag) continue;
+      b.vy += g * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.y + b.h > H) {
+        b.y = H - b.h;
+        if (b.vy > 0) b.vy = b.vy > 90 ? -b.vy * e : 0;
+        b.ground = true;
+      }
+      if (b.y < -700) {
+        b.y = -700;
+        b.vy = Math.abs(b.vy) * 0.3;
+      }
+      if (b.x < 0) {
+        b.x = 0;
+        if (b.vx < 0) b.vx = -b.vx * 0.5;
+      }
+      if (b.x + b.w > W) {
+        b.x = W - b.w;
+        if (b.vx > 0) b.vx = -b.vx * 0.5;
+      }
+    }
+    for (it = 0; it < 4; it++) {
+      for (i = 0; i < n; i++)
+        for (j = i + 1; j < n; j++) {
+          var A = B[i],
+            C = B[j];
+          var ox = Math.min(A.x + A.w, C.x + C.w) - Math.max(A.x, C.x);
+          if (ox <= 0) continue;
+          var oy = Math.min(A.y + A.h, C.y + C.h) - Math.max(A.y, C.y);
+          if (oy <= 0) continue;
+          var ia = A.drag ? 0 : 1,
+            ic = C.drag ? 0 : 1,
+            sum = ia + ic;
+          if (!sum) continue;
+          if (ox < oy) {
+            var dx = A.x + A.w / 2 < C.x + C.w / 2 ? 1 : -1;
+            A.x -= (dx * ox * ia) / sum;
+            C.x += (dx * ox * ic) / sum;
+            var rv = (C.vx - A.vx) * dx;
+            if (rv < 0) {
+              var jx = (-(1 + e) * rv) / sum;
+              A.vx -= jx * ia * dx;
+              C.vx += jx * ic * dx;
+            }
+          } else {
+            var dy = A.y + A.h / 2 < C.y + C.h / 2 ? 1 : -1;
+            A.y -= (dy * oy * ia) / sum;
+            C.y += (dy * oy * ic) / sum;
+            var rvy = (C.vy - A.vy) * dy;
+            if (rvy < 0) {
+              var jy = (-(1 + e) * rvy) / sum;
+              A.vy -= jy * ia * dy;
+              C.vy += jy * ic * dy;
+            }
+            var top = dy > 0 ? A : C,
+              bot = dy > 0 ? C : A;
+            if (Math.abs(top.vy - bot.vy) < 60) {
+              top.ground = true;
+              top.vy = bot.vy;
+            }
+          }
+        }
+    }
+    for (i = 0; i < n; i++) {
+      var k = B[i];
+      if (k.drag) {
+        k.a += (k.vx * 0.0004 - k.a) * Math.min(1, dt * 10);
+        continue;
+      }
+      if (k.ground) {
+        k.vx *= Math.pow(0.02, dt);
+        if (Math.abs(k.vx) < 4) k.vx = 0;
+      }
+      var target = k.ground ? 0 : Math.max(-0.6, Math.min(0.6, k.vx * 0.0012));
+      k.a += (target - k.a) * Math.min(1, dt * (k.ground ? 12 : 4));
+      if (k.cool > 0) k.cool -= dt;
+    }
+  }
+  onKeyPointerDown(i, e) {
+    if (this.isRM() || !this.state.live) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var pile = this.el.pile,
+      b = this.bodies[i];
+    if (!pile || !b) return;
+    var pr = pile.getBoundingClientRect();
+    this.drag = {
+      i: i,
+      id: e.pointerId,
+      ox: e.clientX - pr.left - b.x,
+      oy: e.clientY - pr.top - b.y,
+      lx: e.clientX,
+      ly: e.clientY,
+      lt: performance.now(),
+      moved: 0,
+      vx: 0,
+      vy: 0,
+    };
+    b.drag = true;
+    b.vx = 0;
+    b.vy = 0;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch (err) {}
+    if (this.keyEls[i]) this.keyEls[i].classList.add('is-grab');
+  }
+  onKeyTap(i, e) {
+    if (this.isRM() || !this.state.live) return;
+    var b = this.bodies[i];
+    if (!b) return;
+    if (e.detail === 0 || this.lastMoved < 6) {
+      b.vy = -950 - Math.random() * 300;
+      b.vx = (Math.random() - 0.5) * 700;
+    }
+    this.lastMoved = 0;
+  }
+  onPilePush(e) {
+    if (this.drag || this.isRM() || !this.state.live) return;
+    var now = performance.now(),
+      p = this.push,
+      dt = Math.max(8, now - p.t) / 1000;
+    var vx = (e.clientX - p.x) / dt,
+      vy = (e.clientY - p.y) / dt;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    p.t = now;
+    if (dt > 0.1 || Math.abs(vx) + Math.abs(vy) < 500) return;
+    var pr = this.el.pile.getBoundingClientRect(),
+      px = e.clientX - pr.left,
+      py = e.clientY - pr.top;
+    this.bodies.forEach(function (b) {
+      if (b.cool > 0 || px < b.x - 6 || px > b.x + b.w + 6 || py < b.y - 6 || py > b.y + b.h + 6) return;
+      b.vx += Math.max(-900, Math.min(900, vx * 0.35));
+      b.vy = Math.min(b.vy, -260 - Math.min(500, Math.abs(vy) * 0.25));
+      b.cool = 0.18;
+    });
+  }
+  winMove(e) {
+    var d = this.drag;
+    if (d && e.pointerId === d.id) {
+      var pr = this.el.pile.getBoundingClientRect(),
+        b = this.bodies[d.i],
+        now = performance.now(),
+        dt = Math.max(8, now - d.lt) / 1000;
+      var nx = e.clientX - pr.left - d.ox,
+        ny = e.clientY - pr.top - d.oy;
+      d.vx = d.vx * 0.5 + ((e.clientX - d.lx) / dt) * 0.5;
+      d.vy = d.vy * 0.5 + ((e.clientY - d.ly) / dt) * 0.5;
+      d.moved += Math.abs(e.clientX - d.lx) + Math.abs(e.clientY - d.ly);
+      d.lx = e.clientX;
+      d.ly = e.clientY;
+      d.lt = now;
+      b.x = Math.max(0, Math.min(this.W - b.w, nx));
+      b.y = Math.max(-700, Math.min(this.H - b.h, ny));
+      b.vx = d.vx;
+    }
+    var c = this.cardDrag;
+    if (c && e.pointerId === c.id) {
+      c.dx = e.clientX - c.sx;
+      c.dy = e.clientY - c.sy;
+      var card = this.cardEls[c.i];
+      if (card)
+        card.style.transform =
+          'translate(' + c.dx + 'px,' + c.dy + 'px) rotate(' + Math.max(-4, Math.min(4, c.dx * 0.012)).toFixed(2) + 'deg)';
+      if (this.el.desk) this.el.desk.classList.toggle('is-over', this.overDesk(card));
+    }
+  }
+  winUp(e) {
+    var d = this.drag;
+    if (d && e.pointerId === d.id) {
+      var b = this.bodies[d.i];
+      b.drag = false;
+      if (performance.now() - d.lt > 80) {
+        d.vx = 0;
+        d.vy = 0;
+      }
+      b.vx = Math.max(-2600, Math.min(2600, d.vx));
+      b.vy = Math.max(-2600, Math.min(2600, d.vy));
+      this.lastMoved = d.moved;
+      if (this.keyEls[d.i]) this.keyEls[d.i].classList.remove('is-grab');
+      this.drag = null;
+    }
+    var c = this.cardDrag;
+    if (c && e.pointerId === c.id) {
+      var card = this.cardEls[c.i];
+      if (this.overDesk(card)) {
+        this.setState({ claimed: c.i });
+        this.deskThunk();
+      }
+      if (this.el.desk) this.el.desk.classList.remove('is-over');
+      if (card) card.classList.remove('is-drag');
+      this.springBack(card, c.dx, c.dy);
+      this.cardDrag = null;
+    }
+  }
+
+  /* ---------- challenge cards ---------- */
+  setupDeal() {
+    var self = this,
+      r = this.el.root,
+      wrap = r ? r.querySelector('.cards') : null;
+    if (!wrap || !window.IntersectionObserver || (this.mq && this.mq.matches) || this.props.motion === 'calm') return;
+    var cards = Array.prototype.slice.call(wrap.querySelectorAll('.card'));
+    if (!cards.length || !cards[0].animate) return;
+    this.dealCards = cards;
+    cards.forEach(function (c) {
+      c.style.opacity = '0';
+    });
+    this.dealIO = new IntersectionObserver(
+      function (es) {
+        if (
+          !es.some(function (e) {
+            return e.isIntersecting;
+          })
+        )
+          return;
+        if (self.dealIO) {
+          self.dealIO.disconnect();
+          self.dealIO = null;
+        }
+        self.deal(cards);
+      },
+      { rootMargin: '0px 0px -20% 0px' },
+    );
+    this.dealIO.observe(wrap);
+  }
+  deal(cards) {
+    var rm = this.isRM(),
+      o = cards[0].getBoundingClientRect(),
+      n = cards.length,
+      ROT = [-4, 5, -6, 3];
+    cards.forEach(function (c, i) {
+      c.style.opacity = '';
+      if (rm) return;
+      if (c.classList.contains('card-open')) {
+        c.animate(
+          [
+            { opacity: 0, transform: 'translateY(14px)' },
+            { opacity: 1, transform: 'translateY(0px)' },
+          ],
+          { duration: 320, delay: 320 + n * 150, easing: 'ease-out', fill: 'backwards' },
+        );
+        return;
+      }
+      var b = c.getBoundingClientRect(),
+        dx = o.left - b.left,
+        dy = o.top - b.top - i * 7;
+      var from = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) rotate(' + ROT[i % 4] + 'deg)';
+      var mid =
+        'translate(' +
+        (dx * 0.45).toFixed(1) +
+        'px,' +
+        (dy * 0.45 - 34).toFixed(1) +
+        'px) rotate(' +
+        (-ROT[i % 4] * 0.6).toFixed(1) +
+        'deg)';
+      c.animate(
+        [
+          { transform: from, offset: 0 },
+          { transform: mid, offset: 0.55 },
+          { transform: 'translate(0px,0px) rotate(0deg)', offset: 1 },
+        ],
+        { duration: 520, delay: 320 + (n - 1 - i) * 150, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' },
+      );
+    });
+  }
+  claimCard(i) {
+    var self = this;
+    if (this.flying) return;
+    if (this.state.claimed === i) {
+      this.setState({ claimed: -1 });
+      return;
+    }
+    var card = this.cardEls[i],
+      desk = this.el.desk;
+    if (this.isRM() || !card || !desk || !card.animate) {
+      this.setState({ claimed: i });
+      return;
+    }
+    var a = card.getBoundingClientRect(),
+      b = desk.getBoundingClientRect();
+    var dx = b.left + b.width / 2 - (a.left + a.width / 2),
+      dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    var end = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) rotate(7deg) scale(0.42)';
+    this.flying = true;
+    card.classList.add('is-fly');
+    var an = card.animate(
+      [
+        { transform: 'translate(0px,0px) rotate(0deg) scale(1)', opacity: 1, offset: 0 },
+        {
+          transform: 'translate(' + (dx * 0.1).toFixed(1) + 'px,' + (dy * 0.1 - 48).toFixed(1) + 'px) rotate(-5deg) scale(1.04)',
+          opacity: 1,
+          offset: 0.3,
+        },
+        { transform: end, opacity: 1, offset: 0.9 },
+        { transform: end, opacity: 0, offset: 1 },
+      ],
+      { duration: 640, easing: 'cubic-bezier(.5,0,.3,1)' },
+    );
+    an.onfinish = function () {
+      card.classList.remove('is-fly');
+      self.flying = false;
+      self.setState({ claimed: i });
+      self.deskThunk();
+      card.animate(
+        [
+          { opacity: 0, transform: 'translateY(12px)' },
+          { opacity: 1, transform: 'translateY(0px)' },
+        ],
+        { duration: 260, easing: 'ease-out' },
+      );
+    };
+  }
+  deskThunk() {
+    var d = this.el.desk;
+    if (!d || this.isRM()) return;
+    d.classList.remove('thunk');
+    void d.offsetWidth;
+    d.classList.add('thunk');
+    setTimeout(function () {
+      d.classList.remove('thunk');
+    }, 380);
+  }
+  onCardDown(i, e) {
+    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target && e.target.closest && e.target.closest('button, a')) return;
+    var card = this.cardEls[i];
+    if (!card) return;
+    this.cardDrag = { i: i, id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0 };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch (err) {}
+    card.classList.add('is-drag');
+  }
+  overDesk(card) {
+    var desk = this.el.desk;
+    if (!desk || !card) return false;
+    var a = card.getBoundingClientRect(),
+      d = desk.getBoundingClientRect(),
+      cx = a.left + a.width / 2,
+      cy = a.top + a.height / 2;
+    return cx > d.left && cx < d.right && cy > d.top && cy < d.bottom;
+  }
+  springBack(card, x, y) {
+    if (!card) return;
+    if (this.isRM()) {
+      card.style.transform = '';
+      return;
+    }
+    var vx = 0,
+      vy = 0,
+      last = performance.now();
+    var tick = function (t) {
+      var dt = Math.min(0.033, (t - last) / 1000);
+      last = t;
+      var ax = -320 * x - 22 * vx,
+        ay = -320 * y - 22 * vy;
+      vx += ax * dt;
+      vy += ay * dt;
+      x += vx * dt;
+      y += vy * dt;
+      if (Math.abs(x) + Math.abs(y) < 0.4 && Math.abs(vx) + Math.abs(vy) < 4) {
+        card.style.transform = '';
+        return;
+      }
+      card.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (x * 0.012).toFixed(2) + 'deg)';
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- scroll ---------- */
+  scroller() {
+    var se = document.scrollingElement || document.documentElement;
+    if (se.scrollHeight > se.clientHeight + 4) return se;
+    var n = this.el.root ? this.el.root.parentElement : null;
+    while (n && n !== document.body) {
+      var cs = getComputedStyle(n);
+      if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 4) return n;
+      n = n.parentElement;
+    }
+    return null;
+  }
+  view() {
+    var sc = this.sc,
+      se = document.scrollingElement || document.documentElement;
+    if (!sc || sc === se) return { top: 0, h: window.innerHeight };
+    var r = sc.getBoundingClientRect();
+    return { top: r.top, h: sc.clientHeight };
+  }
+  showGeom() {
+    var show = this.el.show,
+      pin = this.el.pin;
+    if (!show || !pin) return null;
+    var sticky = getComputedStyle(pin).position === 'sticky';
+    var total = show.offsetHeight - pin.offsetHeight;
+    if (!sticky || total < 50) return null;
+    var v = this.view(),
+      r = show.getBoundingClientRect(),
+      pt = parseFloat(getComputedStyle(pin).top) || 0;
+    return { total: total, p: Math.max(0, Math.min(1, (pt - (r.top - v.top)) / total)) };
+  }
+  scrubTo(p) {
+    var g = !this.isRM() && this.sc ? this.showGeom() : null;
+    if (g) {
+      this.sc.scrollTop += (p - g.p) * g.total;
+    } else {
+      this.manualP = p;
+      this.applyShow(p, true);
+    }
+  }
+  applyShow(p, force) {
+    if (!force && Math.abs(p - this.lastP) < 0.0004) return;
+    this.lastP = p;
+    var u = p * 680,
+      m = Math.min(600, u),
+      L = Math.max(0, Math.min(1, (u - 600) / 80)),
+      S = this.sched,
+      F = 26,
+      k,
+      act = 0;
+    for (k = 0; k < S.length; k++) if (m >= S[k][2] - 0.01) act = k;
+    (this.scenes || []).forEach(function (el) {
+      var i = +el.getAttribute('data-scene');
+      if (i === 6) return;
+      var s0 = S[i][2],
+        s1 = i < 5 ? S[i + 1][2] : 1e9;
+      var fin = i === 0 ? 1 : Math.max(0, Math.min(1, (m - s0 + F / 2) / F));
+      var fout = Math.max(0, Math.min(1, (s1 + F / 2 - m) / F));
+      var o = Math.min(fin, fout);
+      el.style.opacity = o.toFixed(3);
+      el.style.transform = 'translateY(' + ((1 - o) * (m < s0 ? 14 : -14)).toFixed(1) + 'px)';
+      el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
+    });
+    var loc = Math.max(0, Math.min(1, (m - 420) / 120)),
+      on = Math.ceil(loc * 18);
+    (this.seats || []).forEach(function (el, i) {
+      el.classList.toggle('on', i < on);
+    });
+    (this.schedRows || []).forEach(function (el, i) {
+      el.classList.toggle('is-on', i === act);
+    });
+    var hh = 10 + Math.floor(m / 60),
+      mm = Math.floor((m % 60) / 5) * 5;
+    if (m >= 600) {
+      hh = 20;
+      mm = 0;
+    }
+    var label = hh + ':' + (mm < 10 ? '0' : '') + mm;
+    if (this.el.clock) this.el.clock.textContent = label;
+    this.moveCrew(m);
+    this.lightsOut(L);
+    if (this.rail) this.rail.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    if (this.el.range) {
+      this.el.range.style.setProperty('--p', p.toFixed(4));
+      this.el.range.value = String(Math.round(u / 5) * 5);
+      this.el.range.setAttribute('aria-valuetext', label + ', ' + S[act][1]);
+    }
+  }
+  lightsOut(L) {
+    var c = function (x) {
+        return Math.max(0, Math.min(1, x));
+      },
+      lo = this.lo || {},
+      t = this.tube;
+    var a = c(L / 0.18),
+      b = c((L - 0.18) / 0.14);
+    if (t) t.style.transform = L <= 0 ? '' : 'scale(' + (1 - b * 0.999).toFixed(3) + ',' + (1 - a * 0.985).toFixed(3) + ')';
+    if (lo.out) {
+      lo.out.style.opacity = L > 0.001 ? '1' : '0';
+      lo.out.style.visibility = L > 0.001 ? 'visible' : 'hidden';
+      lo.out.style.transform = 'none';
+    }
+    var ol = c((L - 0.3) / 0.15),
+      oh = c((L - 0.5) / 0.2),
+      ot = c((L - 0.7) / 0.15),
+      om = c((L - 0.84) / 0.14);
+    if (lo.logo) {
+      lo.logo.style.opacity = ol.toFixed(3);
+      lo.logo.style.transform = 'translateY(' + ((1 - ol) * -56).toFixed(1) + 'px)';
+      lo.logo.classList.toggle('is-pressed', L > 0.54 && L < 0.72);
+    }
+    if (lo.h) {
+      lo.h.style.opacity = oh.toFixed(3);
+      lo.h.style.transform = 'scale(' + (1.35 - 0.35 * oh).toFixed(3) + ')';
+    }
+    if (lo.t) {
+      lo.t.style.opacity = ot.toFixed(3);
+      lo.t.style.transform = 'translateY(' + ((1 - ot) * 12).toFixed(1) + 'px)';
+    }
+    if (lo.m) {
+      lo.m.style.opacity = om.toFixed(3);
+    }
+  }
+  moveCrew(m) {
+    var self = this,
+      rm = this.isRM();
+    var at = function (pts, t) {
+      if (t <= pts[0][0]) return pts[0][1];
+      for (var k = 1; k < pts.length; k++) {
+        if (t <= pts[k][0]) {
+          var a = pts[k - 1],
+            b = pts[k],
+            u = (t - a[0]) / (b[0] - a[0]);
+          return a[1] + (b[1] - a[1]) * u;
+        }
+      }
+      return pts[pts.length - 1][1];
+    };
+    (this.ppl || []).forEach(function (el) {
+      var i = +el.getAttribute('data-who'),
+        path = self.paths[i];
+      if (!path) return;
+      var x = at(path, m),
+        px = self.prevX[i],
+        dx = px === undefined ? 0 : x - px;
+      self.prevX[i] = x;
+      el.style.left = x.toFixed(2) + '%';
+      if (Math.abs(dx) > 0.01) el.style.transform = dx < 0 ? 'scaleX(-1)' : '';
+      var walking = !rm && Math.abs(dx) > 0.01;
+      el.classList.toggle('walk', walking);
+      if (walking) self.walkOn = true;
+      el.classList.toggle('type', !walking && i < 4 && m >= 300 && m < 360);
+      el.classList.toggle('cheer', !walking && i < 4 && m >= 560 && m < 592);
+    });
+    if (this.sunEl) {
+      var u = Math.max(0, Math.min(1, m / 600)),
+        st = this.el.stage,
+        W = st ? st.clientWidth : 600,
+        sz = this.sunEl.offsetWidth || 30;
+      var sx = 10 + u * (W - 20 - sz),
+        sy = 6 + (1 - Math.sin(Math.PI * u)) * 22;
+      this.sunEl.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
+    }
+  }
+  frame(dt) {
+    this.frameN++;
+    if (this.frameN % 30 === 1) this.sc = this.scroller();
+    var v = this.view(),
+      vh = v.h,
+      self = this;
+    this.flowFx(v, vh);
+    var hero = this.el.hero;
+    if (hero) {
+      var hr = hero.getBoundingClientRect(),
+        sp = Math.max(0, v.top - hr.top);
+      if (hr.bottom > v.top - 50) {
+        this.fxY.forEach(function (el) {
+          el.style.transform = 'translate3d(0,' + (sp * +el.getAttribute('data-ry')).toFixed(1) + 'px,0)';
+        });
+        this.fxX.forEach(function (el) {
+          el.style.transform = 'translate3d(' + (sp * +el.getAttribute('data-rx')).toFixed(1) + 'px,0,0)';
+        });
+      }
+    }
+    if (this.el.strip && this.track) {
+      var sr = this.el.strip.getBoundingClientRect(),
+        off = (vh + v.top - sr.top) * 0.45,
+        half = this.track.scrollWidth / 2;
+      if (sr.bottom > v.top && sr.top < v.top + vh && half > 0)
+        this.track.style.transform = 'translate3d(' + (-(Math.max(0, off) % half)).toFixed(1) + 'px,0,0)';
+    }
+    (this.rows || []).forEach(function (row) {
+      var r = row.getBoundingClientRect(),
+        rc = r.top + r.height / 2 - v.top,
+        t = Math.max(0, Math.min(1, (vh * 0.92 - rc) / (vh * 0.42)));
+      var cl = function (x) {
+        return Math.max(0, Math.min(1, x)).toFixed(3);
+      };
+      row.style.setProperty('--t', t.toFixed(3));
+      row.style.setProperty('--s', cl((t - 0.3) / 0.25));
+      row.style.setProperty('--o', cl((t - 0.56) / 0.16));
+      row.style.setProperty('--i', cl((t - 0.6) / 0.16));
+      row.style.setProperty('--b', cl((t - 0.74) / 0.2));
+      row.style.setProperty('--u', cl((t - 0.84) / 0.16));
+      var lg = row.querySelector('.logo');
+      if (lg) {
+        lg.classList.toggle('hold-c', t > 0.12);
+        lg.classList.toggle('is-pressed', t > 0.28);
+      }
+    });
+    var g = this.sc ? this.showGeom() : null;
+    var lp = this.lastP;
+    this.applyShow(g ? g.p : this.manualP);
+    if (lp === this.lastP && this.walkOn) {
+      (this.ppl || []).forEach(function (el) {
+        el.classList.remove('walk');
+      });
+      this.walkOn = false;
+    }
+    if (this.el.cta && this.fxC) {
+      var cr = this.el.cta.getBoundingClientRect(),
+        ct = Math.max(0, Math.min(1, (vh + v.top - cr.top) / (vh * 0.8)));
+      this.fxC.forEach(function (el) {
+        el.style.transform = 'translate3d(' + ((1 - ct) * 220 * +el.getAttribute('data-cx')).toFixed(1) + 'px,0,0)';
+      });
+    }
+    this.typeTrack(dt, vh, v);
+    if (this.el.hz && this.el.hzPin && this.el.hzTrack) {
+      var hz = this.el.hz,
+        pin = this.el.hzPin,
+        sticky = getComputedStyle(pin).position === 'sticky',
+        tot = hz.offsetHeight - pin.offsetHeight;
+      if (sticky && tot > 50) {
+        var hr2 = hz.getBoundingClientRect(),
+          pt2 = parseFloat(getComputedStyle(pin).top) || 0,
+          hp = Math.max(0, Math.min(1, (pt2 - (hr2.top - v.top)) / tot));
+        var hc = function (x) {
+          return Math.max(0, Math.min(1, x));
+        };
+        this.el.hzTrack.style.transform = 'translate3d(' + (-75 * hp).toFixed(3) + '%,0,0)';
+        var pos = hp * 3;
+        this.hzPanels.forEach(function (el) {
+          var n = +el.getAttribute('data-hp'),
+            k = hc((pos - (n - 1) - 0.45) / 0.4),
+            k2 = hc((pos - (n - 1) - 0.65) / 0.35);
+          var key = el.querySelector('.hz-logo'),
+            gh = el.querySelector('.hz-ghost'),
+            posts = el.querySelectorAll('.post'),
+            lts = el.querySelectorAll('.hz-lt');
+          if (key) {
+            var ov = k < 1 ? Math.sin(k * Math.PI) * 0.06 : 0;
+            key.style.transform =
+              k >= 1
+                ? ''
+                : 'translate3d(0,' +
+                  ((1 - k) * -130).toFixed(1) +
+                  '%,0) rotate(' +
+                  ((1 - k) * -18).toFixed(2) +
+                  'deg) scale(' +
+                  (1 + ov).toFixed(3) +
+                  ')';
+            key.style.opacity = Math.min(1, k * 2).toFixed(3);
+          }
+          Array.prototype.forEach.call(lts, function (lt) {
+            var j = +lt.getAttribute('data-j'),
+              r0 = +lt.getAttribute('data-r'),
+              y0 = +lt.getAttribute('data-y'),
+              kl = hc((pos - (n - 1) - 0.2 - j * 0.07) / 0.32);
+            lt.style.transform =
+              'translate3d(0,' +
+              ((1 - kl) * -150).toFixed(1) +
+              '%,0) translateY(' +
+              y0 +
+              'px) rotate(' +
+              (r0 + (1 - kl) * (j % 2 ? 24 : -24)).toFixed(2) +
+              'deg)';
+          });
+          if (gh) gh.style.transform = 'translate3d(' + ((pos - n) * 10).toFixed(2) + '%,0,0)';
+          Array.prototype.forEach.call(posts, function (pe, j) {
+            var kj = hc(k2 * 1.6 - j * 0.3);
+            pe.style.opacity = kj.toFixed(3);
+            pe.style.transform = kj >= 1 ? '' : 'translate3d(0,' + ((1 - kj) * 60).toFixed(1) + 'px,0)';
+          });
+        });
+        var fo = Math.max(0, Math.min(1, (0.85 - Math.abs(pos - 2)) / 0.35));
+        if (this.el.hzFlood) this.el.hzFlood.style.opacity = fo.toFixed(3);
+        this.el.hzPin.classList.toggle('is-light', fo > 0.5);
+        var act = Math.round(pos);
+        this.hzDots.forEach(function (d) {
+          d.classList.toggle('on', +d.getAttribute('data-hd') === act);
+        });
+        if (this.hzRail) this.hzRail.style.transform = 'scaleX(' + hp.toFixed(4) + ')';
+      }
+    }
+    if (this.el.foot && this.fks && this.fks.length) {
+      var fr = this.el.foot.getBoundingClientRect(),
+        ft = Math.max(0, Math.min(1, (vh * 1.0 + v.top - fr.top) / (vh * 0.75)));
+      this.fks.forEach(function (el) {
+        var i = +el.getAttribute('data-fk'),
+          ti = 0.12 + i * 0.075;
+        el.classList.toggle('blank', ft < ti);
+        el.classList.toggle('hit', ft >= ti && ft < ti + 0.05);
+      });
+    }
+    if (this.el.ts && this.tsRows) {
+      var tsr = this.el.ts.getBoundingClientRect(),
+        tt = Math.max(0, Math.min(1, (vh * 0.9 + v.top - tsr.top) / (vh * 0.6)));
+      this.tsRows.forEach(function (el) {
+        var i = +el.getAttribute('data-tr');
+        el.style.setProperty('--d', Math.max(0, Math.min(1, (tt - i * 0.09) / 0.3)).toFixed(3));
+      });
+      if (this.tsStamp) {
+        var sk = Math.max(0, Math.min(1, (tt - 0.78) / 0.14));
+        this.tsStamp.style.setProperty('--sc', (1.8 - 0.8 * sk).toFixed(3));
+        this.tsStamp.style.setProperty('--so', sk.toFixed(3));
+      }
+    }
+    if (this.el.clubs && this.ckeys) {
+      var clr = this.el.clubs.getBoundingClientRect(),
+        ctt = Math.max(0, Math.min(1, (vh * 0.9 + v.top - clr.top) / (vh * 0.8)));
+      var cc = function (x) {
+        return Math.max(0, Math.min(1, x));
+      };
+      this.cbg.forEach(function (el) {
+        el.style.transform = 'translate3d(' + ((ctt - 0.5) * 260 * +el.getAttribute('data-cbx')).toFixed(1) + 'px,0,0)';
+      });
+      this.ckeys.forEach(function (el) {
+        var i = +el.getAttribute('data-ck'),
+          k = cc((ctt - i * 0.1) / 0.28);
+        el.style.opacity = k.toFixed(3);
+        el.style.transform =
+          k >= 1 ? '' : 'translate3d(0,' + ((1 - k) * -160).toFixed(1) + 'px,0) rotate(' + ((1 - k) * (i - 1) * 12).toFixed(2) + 'deg)';
+        el.classList.toggle('is-pressed', ctt > 0.6 + i * 0.03 && ctt < 0.8);
+      });
+      this.cops.forEach(function (el) {
+        var i = +el.getAttribute('data-cop');
+        el.style.opacity = cc((ctt - 0.35 - i * 0.1) / 0.15).toFixed(3);
+      });
+      if (this.cres) {
+        var kr = cc((ctt - 0.72) / 0.14);
+        this.cres.style.opacity = kr.toFixed(3);
+        this.cres.style.transform = 'scale(' + (0.5 + 0.5 * kr).toFixed(3) + ')';
+        var lg = this.cres.querySelector('.logo');
+        if (lg) lg.classList.toggle('is-pressed', ctt > 0.84 && ctt < 0.97);
+      }
+    }
+    if (this.el.tierKeys) {
+      var kr = this.el.tierKeys.getBoundingClientRect(),
+        kt = Math.max(0, Math.min(1, (vh * 0.9 + v.top - kr.top) / (vh * 0.5)));
+      this.el.tierKeys.style.setProperty('--t', kt.toFixed(3));
+    }
+    if (this.el.podium && this.rise) {
+      var zr = this.el.podium.getBoundingClientRect(),
+        rz = Math.max(0, Math.min(1, (vh * 0.95 + v.top - zr.top) / (vh * 0.55)));
+      this.rise.forEach(function (el) {
+        var k = Math.max(0, Math.min(1, (rz - +el.getAttribute('data-rise')) / 0.5));
+        el.style.transform = k >= 1 ? '' : 'translate3d(0,' + ((1 - k) * 105).toFixed(1) + '%,0)';
+      });
+    }
+    var pile = this.el.pile;
+    if (pile && this.state.live && this.bodies.length) {
+      var pr = pile.getBoundingClientRect();
+      if (pr.bottom > v.top - 300 && pr.top < v.top + vh + 100) {
+        this.step(dt / 2);
+        this.step(dt / 2);
+        this.renderBodies();
+      }
+    }
+  }
+  flowOff() {
+    var root = this.el.root;
+    this.flowOn = false;
+    if (root) root.removeAttribute('data-flow');
+    (this.pg || []).forEach(function (el) {
+      el.style.opacity = '';
+      el.style.transform = '';
+      el._o = null;
+    });
+    if (this.el.strip) this.el.strip.style.opacity = '';
+  }
+  flowFx(v, vh) {
+    var top = v.top,
+      i,
+      root = this.el.root,
+      pg = this.pg || [],
+      secs = this.secEls || [],
+      sps = this.sps || [],
+      bd = this.bd;
+    var live = !!root && !!bd && pg.length > 2 && vh < 2400 && root.offsetHeight > vh * 1.5;
+    if (live !== !!this.flowOn) {
+      if (live) {
+        this.flowOn = true;
+        root.setAttribute('data-flow', '1');
+      } else this.flowOff();
+    }
+    if (live) {
+      var COL = [
+        [238, 243, 248],
+        [14, 37, 64],
+        [238, 243, 248],
+        [14, 37, 64],
+        [238, 243, 248],
+        [140, 203, 239],
+        [14, 37, 64],
+        [238, 243, 248],
+        [14, 37, 64],
+        [43, 95, 158],
+        [14, 37, 64],
+      ];
+      var rt = root.getBoundingClientRect().top,
+        es = [1],
+        c = COL[0].slice(),
+        n = pg.length;
+      for (i = 1; i < n; i++) {
+        var t = Math.max(0, Math.min(1, (vh * 0.74 - (rt + pg[i].offsetTop - top)) / (vh * 0.46))),
+          e = t * t * (3 - 2 * t),
+          k = COL[Math.min(i, COL.length - 1)];
+        es[i] = e;
+        c = [c[0] + (k[0] - c[0]) * e, c[1] + (k[1] - c[1]) * e, c[2] + (k[2] - c[2]) * e];
+      }
+      for (i = 0; i < n; i++) {
+        var el = pg[i],
+          a = es[i],
+          b = i < n - 1 ? 1 - es[i + 1] : 1,
+          o = Math.min(a, b),
+          key = o.toFixed(3) + '|' + a.toFixed(3);
+        if (el._o === key) continue;
+        el._o = key;
+        el.style.opacity = o >= 0.999 ? '' : o.toFixed(3);
+        el.style.transform = a >= 0.999 && b >= 0.999 ? '' : 'translate3d(0,' + ((1 - a) * 64 - (1 - b) * 64).toFixed(1) + 'px,0)';
+      }
+      if (this.el.strip) this.el.strip.style.opacity = es[1] <= 0.001 ? '' : (1 - es[1]).toFixed(3);
+      var fl = this.el.hzFlood ? Math.max(0, Math.min(1, parseFloat(this.el.hzFlood.style.opacity) || 0)) : 0;
+      if (fl > 0) c = [c[0] + (255 - c[0]) * fl, c[1] + (255 - c[1]) * fl, c[2] + (255 - c[2]) * fl];
+      var lum = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11,
+        dk = lum > 150,
+        mid = 1 - Math.min(1, Math.abs(lum - 150) / 100),
+        tone = dk ? '14,37,64,' : '140,203,239,';
+      bd.style.height = vh + 'px';
+      bd.style.marginBottom = -vh + 'px';
+      bd.style.backgroundColor = 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')';
+      bd.style.setProperty('--gk', 'rgba(' + tone + ((dk ? 0.13 : 0.19) + mid * 0.16).toFixed(3) + ')');
+      var sy = top - rt,
+        H = vh + 240,
+        ks = this.bdk || [],
+        W = root.offsetWidth,
+        WW = W + 280,
+        hz = this.el.hz,
+        hp = this.el.hzPin,
+        sx = 0;
+      if (hz && hp && hz.offsetHeight > hp.offsetHeight + 200)
+        sx = Math.max(0, Math.min(hz.offsetHeight - hp.offsetHeight, sy - (hz.offsetTop - 72)));
+      for (i = 0; i < ks.length; i++) {
+        var g = ks[i],
+          f = +g.getAttribute('data-f'),
+          y = +g.getAttribute('data-b') * H - (sy - sx) * f;
+        y = (((y % H) + H) % H) - 120;
+        var lx = (parseFloat(g.style.left) / 100) * W,
+          x = lx - sx * f * 1.8;
+        x = (((x % WW) + WW) % WW) - 140;
+        g.style.transform = 'translate3d(' + (x - lx).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      }
+    }
+    var act = -1;
+    for (i = 0; i < secs.length; i++) if (secs[i] && secs[i].getBoundingClientRect().top <= top + vh * 0.5) act = i;
+    if (act !== this.spAct) {
+      this.spAct = act;
+      for (i = 0; i < sps.length; i++) {
+        sps[i].classList.toggle('on', i === act);
+        if (i === act) sps[i].setAttribute('aria-current', 'true');
+        else sps[i].removeAttribute('aria-current');
+      }
+    }
+  }
+  startLoop() {
+    if (this.raf) return;
+    var self = this;
+    this.last = performance.now();
+    this.sc = this.scroller();
+    var tick = function (t) {
+      self.raf = requestAnimationFrame(tick);
+      var dt = Math.min(0.033, Math.max(0, (t - self.last) / 1000));
+      self.last = t;
+      self.frame(dt);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+  stopLoop() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  }
+  ctrlB() {
+    var self = this;
+    this.pressGhosts();
+    ['navLogo', 'heroLogo', 'footLogo'].forEach(function (k) {
+      var el = self.el[k];
+      if (!el) return;
+      el.classList.add('is-pressed');
+      setTimeout(function () {
+        el.classList.remove('is-pressed');
+      }, 320);
+    });
+    var r = this.el.root,
+      sc = this.scroller();
+    if (!r || !sc) {
+      this.jumpTo('what');
+      return;
+    }
+    this.sc = sc;
+    var se = document.scrollingElement || document.documentElement,
+      base = sc === se ? 0 : sc.getBoundingClientRect().top;
+    var v = this.view(),
+      nav = r.querySelector('.nav'),
+      navH = nav ? nav.offsetHeight : 0;
+    var origin = sc.scrollTop + r.getBoundingClientRect().top - base,
+      max = Math.max(0, sc.scrollHeight - sc.clientHeight),
+      stops = [];
+    ['what', 'challenges', 'schedule', 'tracks', 'prizes', 'sponsors', 'faq', 'clubs', 'notify'].forEach(function (id) {
+      var el = r.querySelector('#' + id);
+      if (!el) return;
+      stops.push(origin + el.offsetTop - navH + 1);
+      if (id === 'what')
+        (self.rows || []).forEach(function (row) {
+          var a = row.getBoundingClientRect(),
+            b = el.getBoundingClientRect();
+          stops.push(origin + el.offsetTop + (a.top - b.top) + a.height / 2 - navH - (v.h - navH) / 2);
+        });
+    });
+    stops.push(max);
+    stops = stops
+      .map(function (y) {
+        return Math.min(max, Math.max(0, y));
+      })
+      .sort(function (a, b) {
+        return a - b;
+      });
+    var now = performance.now(),
+      recent = !!this.cbT && now - this.cbT < 1400 && this.cbY != null;
+    var cur = recent ? this.cbY : sc.scrollTop,
+      next = null;
+    for (var i = 0; i < stops.length; i++) {
+      if (stops[i] > cur + 12) {
+        next = stops[i];
+        break;
+      }
+    }
+    if (next === null) next = 0;
+    this.cbT = now;
+    this.cbY = next;
+    var go = function () {
+      try {
+        sc.scrollTo({ top: next, behavior: self.isRM() ? 'auto' : 'smooth' });
+      } catch (err) {
+        sc.scrollTop = next;
+      }
+    };
+    if (recent || this.isRM()) go();
+    else setTimeout(go, 180);
+  }
+  glide(sc, to) {
+    if (this.isRM()) {
+      sc.scrollTop = to;
+      return;
+    }
+    var from = sc.scrollTop,
+      t0 = performance.now(),
+      dur = 950;
+    if (this.glideRaf) cancelAnimationFrame(this.glideRaf);
+    var self = this,
+      step = function (t) {
+        var u = Math.min(1, (t - t0) / dur),
+          e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        sc.scrollTop = from + (to - from) * e;
+        if (u < 1) self.glideRaf = requestAnimationFrame(step);
+      };
+    this.glideRaf = requestAnimationFrame(step);
+  }
+  jumpTo(id) {
+    var r = this.el.root;
+    if (!r) return;
+    var t = r.querySelector('#' + id);
+    if (!t) return;
+    var sc = this.scroller(),
+      nav = r.querySelector('.nav'),
+      navH = nav ? nav.offsetHeight : 0;
+    if (sc) {
+      var se = document.scrollingElement || document.documentElement;
+      var base = sc === se ? 0 : sc.getBoundingClientRect().top;
+      var y = sc.scrollTop + t.getBoundingClientRect().top - base - (id === 'top' ? 0 : navH) + 1;
+      try {
+        sc.scrollTo({ top: id === 'top' ? 0 : y, behavior: this.isRM() ? 'auto' : 'smooth' });
+      } catch (err) {
+        sc.scrollTop = y;
+      }
+    }
+    var h = id === 'top' ? this.el.heroLogo : t.querySelector('h2');
+    if (h && h.focus) {
+      try {
+        h.focus({ preventScroll: true });
+      } catch (err) {}
+    }
+  }
+
+  renderVals() {
+    var st = this.state,
+      self = this,
+      rm = this.isRM();
+    var tracks = this.trackDefs.map(function (t, i) {
+      return {
+        label: t[0],
+        key: i === 4 ? 'Space' : 'F' + (i + 1),
+        on: i === st.track ? 'true' : 'false',
+        cls: i === 4 ? 'space' : '',
+        pick: function () {
+          self.setState({ track: i, autoT: false });
+        },
+      };
+    });
+    var F = [1, 0.55, 0.3, 0.1, 0.1];
+    var tiers = this.tierDefs.map(function (t, i) {
+      return {
+        name: t[0],
+        price: t[1],
+        line: t[2],
+        on: i === st.tier ? 'true' : 'false',
+        cls: i === 4 ? 'kind' : '',
+        width: 'calc(var(--kmin, 220px) + (100% - var(--kmin, 220px)) * ' + F[i] + ' * var(--t, 1))',
+        pick: function () {
+          if (st.tier !== i) self.setState({ tier: i, memoN: st.memoN + 1 });
+        },
+      };
+    });
+    var T = this.tierDefs[st.tier];
+    var q = (st.q || '').trim().toLowerCase();
+    var list = this.faqDefs.filter(function (f) {
+      if (st.cat !== 'All' && f[1] !== st.cat) return false;
+      if (!q) return true;
+      return (f[2] + ' ' + f[3] + ' ' + f[1]).toLowerCase().indexOf(q) !== -1;
+    });
+    var faqs = list.map(function (f) {
+      var open = st.open === f[0] || (!!q && list.length <= 2);
+      var num = self.faqDefs.indexOf(f) + 1,
+        at = q ? f[2].toLowerCase().indexOf(q) : -1;
+      return {
+        cat: f[1],
+        q: f[2],
+        n: (num < 10 ? '0' : '') + num,
+        cls: open ? 'is-open' : '',
+        hit: at >= 0,
+        q0: at >= 0 ? f[2].slice(0, at) : f[2],
+        q1: at >= 0 ? f[2].slice(at, at + q.length) : '',
+        q2: at >= 0 ? f[2].slice(at + q.length) : '',
+        a: f[3],
+        open: open ? 'true' : 'false',
+        isOpen: open,
+        sign: open ? '−' : '+',
+        toggle: function () {
+          self.setState({ open: st.open === f[0] ? '' : f[0] });
+        },
+      };
+    });
+    var claimed = st.claimed >= 0 ? this.briefs[st.claimed] : null;
+    var prizes = this.prizeDefs.map(function (z, i) {
+      var on = st.prize === i;
+      return {
+        rank: z[0],
+        name: z[1],
+        d: z[3],
+        on: on ? 'true' : 'false',
+        face: on ? z[4] : 'TBA',
+        cls: (z[2] === 'w' ? '' : z[2]) + (on ? ' rev' : ''),
+        pick: function () {
+          self.setState({ prize: st.prize === i ? -1 : i });
+        },
+      };
+    });
+    return {
+      stageClass: this.stageClass(),
+      showPeople: this.stageMode() !== 'plain',
+      people: [0, 1, 2, 3, 4].map(function (i) {
+        return { i: i, cls: ['pp-a', 'pp-i', 'pp-s', 'pp-i', 'pp-m'][i] };
+      }),
+      rootClass: (rm ? 'rm ' : '') + (st.menu ? 'menu-open' : ''),
+      pileClass: st.live ? 'live' : '',
+      motionOff: rm ? 'true' : 'false',
+      motionLabel: rm ? 'Motion: off' : 'Motion: on',
+      menuOpen: st.menu ? 'true' : 'false',
+      menuLabel: st.menu ? 'Close' : 'Menu',
+      setRoot: this.setRoot,
+      setHero: this.setHero,
+      setPile: this.setPile,
+      setDesk: this.setDesk,
+      setShow: this.setShow,
+      setPin: this.setPin,
+      setClock: this.setClock,
+      setRange: this.setRange,
+      setStage: this.setStage,
+      setStrip: this.setStrip,
+      setCta: this.setCta,
+      setNavLogo: this.setNavLogo,
+      setHeroLogo: this.setHeroLogo,
+      setFootLogo: this.setFootLogo,
+      onKey: this.onKey,
+      onTap: this.onTap,
+      pressLogo: this.pressLogo,
+      pressHome: this.pressHome,
+      toTop: this.toTop,
+      toggleMotion: this.toggleMotion,
+      toggleMenu: this.toggleMenu,
+      closeMenu: this.closeMenu,
+      onScrub: this.onScrub,
+      pilePush: this.pilePush,
+      keys: this.keyDefs.map(function (k, i) {
+        return {
+          label: k[0],
+          cls: 'v-' + k[1],
+          ref: self.keyRefs[i],
+          down: self.keyDown[i],
+          tap: self.keyTap[i],
+          aria: k[0] + ' key, toss it',
+        };
+      }),
+      briefs: this.briefs.map(function (b, i) {
+        return {
+          sector: b.sector,
+          title: b.title,
+          ref: self.cardRefs[i],
+          down: self.cardDown[i],
+          claim: self.cardClaim[i],
+          on: st.claimed === i ? 'true' : 'false',
+          cta: st.claimed === i ? 'Claimed' : 'Claim',
+          cls: st.claimed === i ? 'is-claimed' : '',
+        };
+      }),
+      hasClaim: !!claimed,
+      noClaim: !claimed,
+      claimTitle: claimed ? claimed.title : '',
+      claimSector: claimed ? claimed.sector : '',
+      sched: this.sched.map(function (s) {
+        return { t: s[0], n: s[1] };
+      }),
+      seats: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(function (i) {
+        return { i: i };
+      }),
+      tracks: tracks,
+      trackName: this.trackDefs[st.track][0],
+      trackDesc: this.trackDefs[st.track][1],
+      setPodium: this.setPodium,
+      podium: prizes.slice(0, 3),
+      specials: prizes.slice(3),
+      prizeMsg:
+        st.prize >= 0 ? this.prizeDefs[st.prize][1] + ': ' + this.prizeDefs[st.prize][4] : 'All five prizes are locked until February.',
+      tiers: tiers,
+      tierName: T[0],
+      tierPrice: T[1],
+      tierLine: T[2],
+      tierMail:
+        'mailto:ctrlbuildto@gmail.com?subject=' +
+        encodeURIComponent('CTRL Build sponsorship: ' + T[0] + ' tier') +
+        '&body=' +
+        encodeURIComponent(
+          'Hi CTRL Build team,\n\nWe are interested in the ' + T[0] + ' tier (' + T[1] + ': ' + T[2] + ').\n\nCompany:\nContact:\n',
+        ),
+      setTierKeys: this.setTierKeys,
+      setClubs: this.setClubs,
+      setTs: this.setTs,
+      setFoot: this.setFoot,
+      fkeys: 'CTRL BUILD'.split('').map(function (ch, i) {
+        return { ch: ch === ' ' ? '' : ch, i: i, cls: ch === ' ' ? 'gap' : '' };
+      }),
+      setHz: this.setHz,
+      setHzFlood: this.setHzFlood,
+      setHzPin: this.setHzPin,
+      setHzTrack: this.setHzTrack,
+      setMonName: this.setMonName,
+      setMonDesc: this.setMonDesc,
+      autoLabel: st.autoT && !rm ? 'autoplay: press a key' : 'you are driving',
+      rceoUrl: this.props.rceoUrl || 'https://www.instagram.com/rotmanceo/',
+      rcigUrl: this.props.rcigUrl || 'https://www.rotmancommerceinnovationgroup.org/',
+      rcvcUrl: this.props.rcvcUrl || '#clubs',
+      clubs: [
+        [
+          'RCEO',
+          'Rotman Commerce Entrepreneurship Organization',
+          '/logos/rceo.png',
+          '',
+          this.props.rceoUrl || 'https://www.instagram.com/rotmanceo/',
+        ],
+        [
+          'RCIG',
+          'Rotman Commerce Innovation Group',
+          '/logos/rcig.png',
+          'sm',
+          this.props.rcigUrl || 'https://www.rotmancommerceinnovationgroup.org/',
+        ],
+        ['RCVC', 'Rotman Commerce Venture Capital', '/logos/rcvc.png', '', this.props.rcvcUrl || '#clubs'],
+      ].map(function (c, i) {
+        var ig = [self.props.rceoIg || 'https://www.instagram.com/rotmanceo/', self.props.rcigIg || c[4], self.props.rcvcIg || c[4]][i];
+        var hd = ['@rotmanceo', self.props.rcigHandle || '[RCIG handle]', self.props.rcvcHandle || '[RCVC handle]'][i];
+        var RR = [-3, 2.5, -1.5, 3.5],
+          YY = [8, -6, 12, -2];
+        return {
+          pcls: i === 1 ? 'light' : '',
+          letters: c[0].split('').map(function (ch, j) {
+            return { ch: ch, j: j, r: RR[j % 4], y: YY[j % 4], rest: 'translateY(' + YY[j % 4] + 'px) rotate(' + RR[j % 4] + 'deg)' };
+          }),
+          i: i,
+          n: i + 1,
+          short: c[0],
+          full: c[1],
+          img: c[2],
+          tile: c[3],
+          url: c[4],
+          ig: ig,
+          handle: hd,
+          alt: c[0] + ' logo',
+          op: i < 2 ? '+' : '=',
+        };
+      }),
+      memoClass: st.memoN > 0 && !rm ? (st.memoN % 2 ? 'pa' : 'pb') : '',
+      spine: [
+        ['what', 'What it is'],
+        ['challenges', 'Challenges'],
+        ['schedule', 'Schedule'],
+        ['tracks', 'Tracks'],
+        ['prizes', 'Prizes'],
+        ['sponsors', 'Sponsors'],
+        ['faq', 'FAQ'],
+        ['clubs', 'Organizers'],
+      ].map(function (x, i) {
+        return { id: x[0], href: '#' + x[0], label: x[1], n: '0' + (i + 1) };
+      }),
+      q: st.q,
+      setQ: this.setQ,
+      lucky: this.lucky,
+      chips: this.cats.map(function (c) {
+        return {
+          label: c,
+          n:
+            c === 'All'
+              ? self.faqDefs.length
+              : self.faqDefs.filter(function (f) {
+                  return f[1] === c;
+                }).length,
+          on: st.cat === c ? 'true' : 'false',
+          pick: function () {
+            self.setState({ cat: c });
+          },
+        };
+      }),
+      faqs: faqs,
+      noMatch: faqs.length === 0,
+      count:
+        faqs.length === this.faqDefs.length
+          ? 'Showing all ' + faqs.length + ' questions'
+          : 'Showing ' + faqs.length + ' of ' + this.faqDefs.length + ' questions',
+    };
+  }
+
+  render() {
+    const v = this.renderVals();
+    return (
+      <div className={`cb ${v.rootClass}`} ref={v.setRoot} tabIndex={-1} onPointerDown={v.onTap}>
+        <div className="bd" aria-hidden="true">
+          <i style={{ left: '4%', width: '150px', height: '96px' }} data-f="0.1" data-b="0.08"></i>
+          <i style={{ left: '22%', width: '64px', height: '64px' }} data-f="0.32" data-b="0.55"></i>
+          <i style={{ left: '38%', width: '96px', height: '96px' }} data-f="0.18" data-b="0.3"></i>
+          <i style={{ left: '55%', width: '44px', height: '44px' }} data-f="0.46" data-b="0.8"></i>
+          <i style={{ left: '68%', width: '210px', height: '96px' }} data-f="0.14" data-b="0.62"></i>
+          <i style={{ left: '84%', width: '64px', height: '64px' }} data-f="0.38" data-b="0.2"></i>
+          <i style={{ left: '92%', width: '120px', height: '64px' }} data-f="0.24" data-b="0.9"></i>
+          <i style={{ left: '12%', width: '44px', height: '44px' }} data-f="0.52" data-b="0.42"></i>
+          <i style={{ left: '47%', width: '150px', height: '76px' }} data-f="0.08" data-b="0.98"></i>
+          <i style={{ left: '75%', width: '64px', height: '64px' }} data-f="0.6" data-b="0.05"></i>
+        </div>
+        <div className="stamps" aria-hidden="true">
+          <span className="stamp" data-stamp="0">
+            <span>B</span>
+          </span>
+          <span className="stamp w2" data-stamp="1">
+            <span>Ctrl</span>
+          </span>
+          <span className="stamp w3" data-stamp="2">
+            <span>Shift</span>
+          </span>
+          <span className="stamp w3" data-stamp="3">
+            <span>Enter</span>
+          </span>
+          <span className="stamp" data-stamp="4">
+            <span>Esc</span>
+          </span>
+          <span className="stamp w2" data-stamp="5">
+            <span>Tab</span>
+          </span>
+          <span className="stamp w5" data-stamp="6">
+            <span>Space</span>
+          </span>
+          <span className="stamp w2" data-stamp="7">
+            <span>Alt</span>
+          </span>
+        </div>
+        <a className="skip" href="#what">
+          Skip to what it is
+        </a>
+
+        <header className="nav">
+          <div className="wrap nav-in">
+            <div className="brand">
+              <button type="button" className="logo-btn" ref={v.setNavLogo} onClick={v.pressHome} aria-label="CTRL Build. Back to the top">
+                <span className="logo" aria-hidden="true">
+                  <span className="kf kc">
+                    <span>Ctrl</span>
+                  </span>
+                  <span className="kf kb">
+                    <span>B</span>
+                  </span>
+                </span>
+              </button>
+              <a className="brand-word" href="#top">
+                CTRL Build
+              </a>
+            </div>
+            <nav className="nav-links" aria-label="Primary">
+              <a className="nl" href="#what">
+                What it is
+              </a>
+              <a className="nl" href="#challenges">
+                Challenges
+              </a>
+              <a className="nl" href="#schedule">
+                Schedule
+              </a>
+              <a className="nl" href="#sponsors">
+                Sponsors
+              </a>
+              <a className="nl" href="#faq">
+                FAQ
+              </a>
+              <a className="btn btn-ink" href="#notify">
+                Get notified
+              </a>
+            </nav>
+            <button type="button" className="menu-btn" aria-expanded={v.menuOpen} aria-controls="mpanel" onClick={v.toggleMenu}>
+              {v.menuLabel}
+            </button>
+          </div>
+          <div className="mpanel" id="mpanel">
+            <a className="nl" href="#what" onClick={v.closeMenu}>
+              What it is
+            </a>
+            <a className="nl" href="#challenges" onClick={v.closeMenu}>
+              Challenges
+            </a>
+            <a className="nl" href="#schedule" onClick={v.closeMenu}>
+              Schedule
+            </a>
+            <a className="nl" href="#sponsors" onClick={v.closeMenu}>
+              Sponsors
+            </a>
+            <a className="nl" href="#faq" onClick={v.closeMenu}>
+              FAQ
+            </a>
+            <div className="row">
+              <a className="btn btn-ink" href="#notify" onClick={v.closeMenu}>
+                Get notified
+              </a>
+            </div>
+          </div>
+        </header>
+        <nav className="spine" aria-label="Sections">
+          <div className="spine-in">
+            {v.spine.map((s: any, sIdx: number) => (
+              <React.Fragment key={sIdx}>
+                <a className="sp" href={s.href} data-sp={s.id}>
+                  <span className="sp-face mono" aria-hidden="true">
+                    {s.n}
+                  </span>
+                  <span className="sp-l mono">{s.label}</span>
+                </a>
+              </React.Fragment>
+            ))}
+          </div>
+        </nav>
+
+        <main>
+          <section id="top" className="hero" ref={v.setHero} aria-labelledby="heroH">
+            <div className="ghosts" aria-hidden="true">
+              <div className="glayer" data-ry="0.12">
+                <span className="ghost" style={{ left: '4%', top: '6%', width: '150px', height: '96px' }}></span>
+                <span className="ghost hide-s" style={{ left: '46%', top: '3%', width: '96px', height: '96px' }}></span>
+                <span className="ghost" style={{ left: '78%', top: '52%', width: '210px', height: '96px' }}></span>
+              </div>
+              <div className="glayer" data-ry="0.28">
+                <span className="ghost hide-s" style={{ left: '30%', top: '46%', width: '64px', height: '64px' }}></span>
+                <span className="ghost" style={{ left: '88%', top: '10%', width: '64px', height: '64px' }}></span>
+                <span className="ghost hide-s" style={{ left: '45%', top: '60%', width: '120px', height: '64px' }}></span>
+              </div>
+              <div className="glayer" data-ry="0.48">
+                <span className="ghost hide-s" style={{ left: '18%', top: '34%', width: '44px', height: '44px' }}></span>
+                <span className="ghost hide-s" style={{ left: '70%', top: '70%', width: '44px', height: '44px' }}></span>
+              </div>
+            </div>
+            <div className="wrap hero-grid">
+              <div className="hero-head">
+                <h1 id="heroH" className="hero-h1">
+                  <span className="vh">CTRL Build: </span>
+                  <span className="l1" data-rx="-0.1">
+                    Build it.
+                  </span>
+                  <span className="l2" data-rx="0.07">
+                    Pitch it.
+                  </span>
+                </h1>
+                <p className="boldly">
+                  Build <b>boldly.</b>
+                </p>
+              </div>
+              <div className="hero-logo" data-ry="-0.08">
+                <button
+                  type="button"
+                  className="logo-btn"
+                  ref={v.setHeroLogo}
+                  onClick={v.pressLogo}
+                  aria-keyshortcuts="Control+B"
+                  aria-label="CTRL Build logo. Press it, or press Control B, to move to the next section"
+                >
+                  <span className="logo" aria-hidden="true">
+                    <span className="kf kc">
+                      <span>Ctrl</span>
+                    </span>
+                    <span className="kf kb">
+                      <span>B</span>
+                    </span>
+                  </span>
+                </button>
+                <p className="hint mono">
+                  Press <kbd>Ctrl</kbd> + <kbd>B</kbd>. Then press it again.
+                </p>
+              </div>
+              <div className="hero-copy">
+                <p>
+                  A one-day commerce hackathon in Toronto. Grab 2 or 3 friends, pick a real company problem, build a working prototype and
+                  pitch it to investors before dinner. No code required. Free, and we feed you twice.
+                </p>
+                <div className="ctas">
+                  <a className="btn btn-ink" href="#notify">
+                    Get notified in January
+                  </a>
+                  <a className="btn btn-line" href="#sponsors">
+                    Sponsor a challenge
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div
+              className={`pile ${v.pileClass}`}
+              ref={v.setPile}
+              onPointerMove={v.pilePush}
+              aria-label="Loose keycaps to play with"
+              role="group"
+            >
+              {v.keys.map((k: any, kIdx: number) => (
+                <React.Fragment key={kIdx}>
+                  <button type="button" className={`pk ${k.cls}`} ref={k.ref} onPointerDown={k.down} onClick={k.tap} aria-label={k.aria}>
+                    <span className="pk-face">{k.label}</span>
+                  </button>
+                </React.Fragment>
+              ))}
+            </div>
+          </section>
+
+          <div className="strip" ref={v.setStrip}>
+            <div className="strip-track" data-strip="1">
+              <p className="strip-g">
+                <span>Toronto</span>
+                <i></i>
+                <span>March 2027</span>
+                <i></i>
+                <span>10:00 to 20:00</span>
+                <i></i>
+                <span>Free</span>
+                <i></i>
+                <span>Lunch and dinner on us</span>
+                <i></i>
+                <span>150 to 200 students</span>
+                <i></i>
+                <span>Teams of 3 or 4</span>
+                <i></i>
+                <span>No code required</span>
+                <i></i>
+                <span>Applications open in January</span>
+                <i></i>
+              </p>
+              <p className="strip-g" aria-hidden="true">
+                <span>Toronto</span>
+                <i></i>
+                <span>March 2027</span>
+                <i></i>
+                <span>10:00 to 20:00</span>
+                <i></i>
+                <span>Free</span>
+                <i></i>
+                <span>Lunch and dinner on us</span>
+                <i></i>
+                <span>150 to 200 students</span>
+                <i></i>
+                <span>Teams of 3 or 4</span>
+                <i></i>
+                <span>No code required</span>
+                <i></i>
+                <span>Applications open in January</span>
+                <i></i>
+              </p>
+            </div>
+          </div>
+
+          <section id="what" className="sec dk" aria-labelledby="whatH">
+            <div className="wrap">
+              <div className="what-head">
+                <p className="eye mono" aria-hidden="true">
+                  <kbd>01</kbd>What it is
+                </p>
+                <h2 id="whatH" className="h2" tabIndex={-1}>
+                  Not another case comp.
+                </h2>
+                <p className="lede">
+                  CTRL Build is a one-day hackathon for commerce-minded students, run by three Rotman Commerce clubs. Case comps end at the
+                  slide. Here, the slide is where you start.
+                </p>
+              </div>
+              <ol>
+                <li className="cc-row">
+                  <div className="cc-swap">
+                    <span className="cc-old">
+                      <s className="cc-x">A slide deck</s>
+                      <span className="vh"> becomes</span>
+                    </span>
+                    <span className="cc-new">
+                      <b>A working prototype</b>
+                    </span>
+                  </div>
+                  <span className="cc-op" aria-hidden="true">
+                    <span className="logo logo--dk">
+                      <span className="kf kc">
+                        <span>Ctrl</span>
+                      </span>
+                      <span className="kf kb">
+                        <span>B</span>
+                      </span>
+                    </span>
+                  </span>
+                  <p className="cc-sub">Something people can actually click through by 16:00.</p>
+                </li>
+                <li className="cc-row">
+                  <div className="cc-swap">
+                    <span className="cc-old">
+                      <s className="cc-x">Technical complexity</s>
+                      <span className="vh"> becomes</span>
+                    </span>
+                    <span className="cc-new">
+                      <b>Commercial viability</b>
+                    </span>
+                  </div>
+                  <span className="cc-op" aria-hidden="true">
+                    <span className="logo logo--dk">
+                      <span className="kf kc">
+                        <span>Ctrl</span>
+                      </span>
+                      <span className="kf kb">
+                        <span>B</span>
+                      </span>
+                    </span>
+                  </span>
+                  <p className="cc-sub">Nobody's scoring how hard it was to build. They're asking whether anyone would pay for it.</p>
+                </li>
+                <li className="cc-row">
+                  <div className="cc-swap">
+                    <span className="cc-old">
+                      <s className="cc-x">An audience</s>
+                      <span className="vh"> becomes</span>
+                    </span>
+                    <span className="cc-new">
+                      <b>Investors in the room</b>
+                    </span>
+                  </div>
+                  <span className="cc-op" aria-hidden="true">
+                    <span className="logo logo--dk">
+                      <span className="kf kc">
+                        <span>Ctrl</span>
+                      </span>
+                      <span className="kf kb">
+                        <span>B</span>
+                      </span>
+                    </span>
+                  </span>
+                  <p className="cc-sub">The people watching your demo are the people who write cheques.</p>
+                </li>
+              </ol>
+            </div>
+          </section>
+
+          <section id="challenges" className="sec" aria-labelledby="chH">
+            <div className="wrap">
+              <div className="board-head">
+                <p className="eye mono" aria-hidden="true">
+                  <kbd>02</kbd>Challenges
+                </p>
+                <h2 id="chH" className="h2">
+                  Real problems.
+                  <br />
+                  Pick one.
+                </h2>
+                <p className="lede">
+                  These are sample briefs, so you can see the flavour. The real ones come from partner companies. Drag a card onto your
+                  team's desk, or hit Claim.
+                </p>
+              </div>
+              <div className="board">
+                <div className="cards">
+                  {v.briefs.map((c: any, cIdx: number) => (
+                    <React.Fragment key={cIdx}>
+                      <article className={`card ${c.cls}`} ref={c.ref} onPointerDown={c.down}>
+                        <div>
+                          <p className="tag mono">{c.sector}</p>
+                          <h3>{c.title}</h3>
+                        </div>
+                        <div className="card-foot">
+                          <span className="grip mono" aria-hidden="true">
+                            Drag me
+                          </span>
+                          <button type="button" className="btn-mini" aria-pressed={c.on} onClick={c.claim}>
+                            {c.cta}
+                          </button>
+                        </div>
+                      </article>
+                    </React.Fragment>
+                  ))}
+                  <article className="card card-open">
+                    <div>
+                      <p className="tag mono">Open slot</p>
+                      <h3>Your company's problem goes here.</h3>
+                    </div>
+                    <div className="card-foot">
+                      <span></span>
+                      <a className="btn-mini" href="#sponsors">
+                        Bring us a brief
+                      </a>
+                    </div>
+                  </article>
+                </div>
+                <aside className="desk" ref={v.setDesk} aria-label="Your team's desk">
+                  <p className="tag mono">Your team's desk</p>
+                  <div aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: '14px', flex: '1' }}>
+                    {v.hasClaim && (
+                      <>
+                        <div className="desk-card land">
+                          <p className="tag mono">{v.claimSector}</p>
+                          <h3>{v.claimTitle}</h3>
+                        </div>
+                        <p className="land">Good pick. On the day you get the full brief, a mentor, and until 16:00 to build it.</p>
+                      </>
+                    )}
+                    {v.noClaim && (
+                      <>
+                        <div className="slot">Drop a brief here</div>
+                      </>
+                    )}
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </section>
+
+          <section id="schedule" className="show dk" ref={v.setShow} aria-labelledby="schH">
+            <div className="show-pin" ref={v.setPin}>
+              <div className="wrap show-grid">
+                <div className="show-left">
+                  <p className="eye mono" aria-hidden="true">
+                    <kbd>03</kbd>Schedule
+                  </p>
+                  <h2 id="schH" className="h2">
+                    One day,
+                    <br />
+                    start to pitch.
+                  </h2>
+                  <p className="clock" aria-hidden="true">
+                    <span ref={v.setClock}></span>
+                  </p>
+                  <ol className="sched" aria-label="Schedule, Saturday in March 2027">
+                    {v.sched.map((s: any, sIdx: number) => (
+                      <React.Fragment key={sIdx}>
+                        <li className="sched-row">
+                          <span className="t">{s.t}</span>
+                          <span>{s.n}</span>
+                        </li>
+                      </React.Fragment>
+                    ))}
+                  </ol>
+                  <div className="scrub">
+                    <div className="scrub-top">
+                      <label htmlFor="scrub" className="mono">
+                        Scrub the day
+                      </label>
+                      <span className="mono scrub-range" aria-hidden="true">
+                        10:00 – 20:00
+                      </span>
+                    </div>
+                    <input id="scrub" type="range" min="0" max="680" step="5" ref={v.setRange} onChange={v.onScrub} />
+                  </div>
+                </div>
+                <div>
+                  <div className={`stage ${v.stageClass}`} ref={v.setStage} aria-hidden="true">
+                    <div className="tube">
+                      <div className="scene" data-scene="0">
+                        <p className="s-tag mono">Fintech brief</p>
+                        <p className="s-big">Cut sign-up drop-off for first-time investors.</p>
+                        <p className="s-small">Due at 16:00. No pressure.</p>
+                      </div>
+                      <div className="scene" data-scene="1">
+                        <div className="chat">
+                          <div className="chat-top">
+                            <span className="chat-dot"></span>
+                            <b>#team-fintech</b>
+                            <span className="mono">mentor round, 12:30</span>
+                          </div>
+                          <div className="chat-body">
+                            <div className="msg">
+                              <span className="av av-m">MR</span>
+                              <div>
+                                <p className="who">
+                                  Mentor <span className="mono">12:31</span>
+                                </p>
+                                <p className="bub">Where in sign-up do people actually quit?</p>
+                              </div>
+                            </div>
+                            <div className="msg me">
+                              <span className="av av-a">JL</span>
+                              <div>
+                                <p className="who">
+                                  Teammate <span className="mono">12:33</span>
+                                </p>
+                                <p className="bub">Step 3. The ID upload.</p>
+                              </div>
+                            </div>
+                            <div className="msg">
+                              <span className="av av-m">MR</span>
+                              <div>
+                                <p className="who">
+                                  Mentor <span className="mono">12:34</span>
+                                </p>
+                                <p className="bub">Go ask a user, not your teammates.</p>
+                              </div>
+                            </div>
+                            <div className="typing" aria-hidden="true">
+                              <span className="av av-s">AK</span>
+                              <span className="dots">
+                                <i></i>
+                                <i></i>
+                                <i></i>
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="scene" data-scene="2">
+                        <p className="s-tag mono">Pitch workshop</p>
+                        <div className="slides">
+                          <div className="slide">
+                            <b>Problem</b>
+                            <i></i>
+                            <i></i>
+                          </div>
+                          <div className="slide">
+                            <b>Customer</b>
+                            <i></i>
+                            <i></i>
+                          </div>
+                          <div className="slide">
+                            <b>Model</b>
+                            <i></i>
+                            <i></i>
+                          </div>
+                          <div className="slide">
+                            <b>Ask</b>
+                            <i></i>
+                            <i></i>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="scene" data-scene="3">
+                        <p className="s-tag mono">Working prototype, shipped 16:00</p>
+                        <div className="proto">
+                          <p className="s-tag mono">Step 2 of 3</p>
+                          <div className="bar">
+                            <i></i>
+                          </div>
+                          <p className="pt">How much do you want to start with?</p>
+                          <p className="fld">$50 a month</p>
+                          <p className="go">Continue</p>
+                        </div>
+                      </div>
+                      <div className="scene" data-scene="4">
+                        <p className="s-tag mono">Demo Day</p>
+                        <div className="seats-wrap">
+                          <div className="screen">
+                            <span></span>
+                          </div>
+                          <div className="seats">
+                            {v.seats.map((x: any, xIdx: number) => (
+                              <React.Fragment key={xIdx}>
+                                <i className="seat"></i>
+                              </React.Fragment>
+                            ))}
+                          </div>
+                          <p className="s-small">Investors in the room</p>
+                        </div>
+                      </div>
+                      <div className="scene" data-scene="5">
+                        <p className="s-tag mono">Closing bell</p>
+                        <div className="pod">
+                          <div className="p2">2nd</div>
+                          <div className="p1">1st</div>
+                          <div className="p3">3rd</div>
+                        </div>
+                        <p className="s-small">Prizes announced in February.</p>
+                      </div>
+                      {v.showPeople && (
+                        <>
+                          <span className="ground-line"></span>
+                          {v.people.map((m: any, mIdx: number) => (
+                            <React.Fragment key={mIdx}>
+                              <span className={`ppl ${m.cls}`} data-who={m.i}>
+                                <i className="hd"></i>
+                                <i className="bd"></i>
+                                <i className="lg l"></i>
+                                <i className="lg r"></i>
+                              </span>
+                            </React.Fragment>
+                          ))}
+                        </>
+                      )}
+                    </div>
+                    <div className="scene scene-out" data-scene="6">
+                      <span className="logo logo--dk" data-lo="logo">
+                        <span className="kf kc">
+                          <span>Ctrl</span>
+                        </span>
+                        <span className="kf kb">
+                          <span>B</span>
+                        </span>
+                      </span>
+                      <p className="lo-h" data-lo="h">
+                        Lights out.
+                      </p>
+                      <p className="lo-t" data-lo="t">
+                        You built a company today. Mostly.
+                      </p>
+                      <p className="lo-m mono" data-lo="m">
+                        Applications open in January
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="tracks" className="sec" aria-labelledby="trH">
+            <div className="wrap">
+              <div className="board-head">
+                <p className="eye mono" aria-hidden="true">
+                  <kbd>04</kbd>Tracks
+                </p>
+                <h2 id="trH" className="h2">
+                  Pick a lane.
+                  <br />
+                  Or don't.
+                </h2>
+                <p className="lede">
+                  Five tracks. Press one to see what it covers. The open track is the spacebar, because it fits anything.
+                </p>
+              </div>
+              <div className="mon" aria-hidden="true">
+                <div className="mon-top mono">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <span>ctrl-build ~ tracks</span>
+                  <span className="mon-auto">{v.autoLabel}</span>
+                </div>
+                <p className="mon-l1 mono">
+                  <span className="mon-p">$ open track</span> <span className="mon-name" ref={v.setMonName}></span>
+                </p>
+                <p className="mon-l2">
+                  <span ref={v.setMonDesc}></span>
+                  <span className="mon-cur"></span>
+                </p>
+              </div>
+              <div className="kbd" role="group" aria-label="Tracks">
+                {v.tracks.map((t: any, tIdx: number) => (
+                  <React.Fragment key={tIdx}>
+                    <button type="button" className={`tk ${t.cls}`} aria-pressed={t.on} onClick={t.pick}>
+                      <span className="tk-face">
+                        <b>{t.label}</b>
+                        <span className="mono">{t.key}</span>
+                      </span>
+                    </button>
+                  </React.Fragment>
+                ))}
+              </div>
+              <p className="vh" aria-live="polite">
+                {v.trackName}: {v.trackDesc}
+              </p>
+            </div>
+          </section>
+
+          <section id="prizes" className="sec skyband" aria-labelledby="prH">
+            <div className="wrap">
+              <div className="board-head">
+                <p className="eye mono" aria-hidden="true">
+                  <kbd>05</kbd>Prizes
+                </p>
+                <h2 id="prH" className="h2">
+                  What's on
+                  <br />
+                  the line.
+                </h2>
+                <p className="lede">
+                  Five prizes. The numbers are on the term sheet, we just blacked them out until February. Hover a line if you think you're
+                  sly.
+                </p>
+              </div>
+              <div className="ts" ref={v.setTs}>
+                <div className="ts-top mono">
+                  <span>Term sheet</span>
+                  <span>CTRL Build 2027</span>
+                  <span>Draft v0.3</span>
+                </div>
+                <table className="ts-table">
+                  <caption className="vh">Prizes. All five are announced in February.</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Prize</th>
+                      <th scope="col">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="ts-row" data-tr="0" style={{ '--w': '72%' } as React.CSSProperties}>
+                      <th scope="row">First place</th>
+                      <td>
+                        <span className="rd">
+                          <span className="rd-under mono">Not until February</span>
+                          <span className="rd-bar"></span>
+                          <span className="vh">To be announced in February</span>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr className="ts-row" data-tr="1" style={{ '--w': '54%' } as React.CSSProperties}>
+                      <th scope="row">Second place</th>
+                      <td>
+                        <span className="rd">
+                          <span className="rd-under mono">Not until February</span>
+                          <span className="rd-bar"></span>
+                          <span className="vh">To be announced in February</span>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr className="ts-row" data-tr="2" style={{ '--w': '44%' } as React.CSSProperties}>
+                      <th scope="row">Third place</th>
+                      <td>
+                        <span className="rd">
+                          <span className="rd-under mono">Not until February</span>
+                          <span className="rd-bar"></span>
+                          <span className="vh">To be announced in February</span>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr className="ts-row" data-tr="3" style={{ '--w': '62%' } as React.CSSProperties}>
+                      <th scope="row">Best sponsor solution</th>
+                      <td>
+                        <span className="rd">
+                          <span className="rd-under mono">Not until February</span>
+                          <span className="rd-bar"></span>
+                          <span className="vh">To be announced in February</span>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr className="ts-row" data-tr="4" style={{ '--w': '48%' } as React.CSSProperties}>
+                      <th scope="row">People's choice</th>
+                      <td>
+                        <span className="rd">
+                          <span className="rd-under mono">Not until February</span>
+                          <span className="rd-bar"></span>
+                          <span className="vh">To be announced in February</span>
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div className="ts-foot">
+                  <span className="mono">Disclosure date</span>
+                  <b>February 2027</b>
+                </div>
+                <div className="ts-sign">
+                  <span className="mono">Signed</span>
+                  <b>RCEO, RCIG, RCVC</b>
+                </div>
+                <span className="ts-stamp mono" aria-hidden="true">
+                  Redacted
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section id="sponsors" className="sec dk" aria-labelledby="spH">
+            <div className="wrap">
+              <div className="board-head">
+                <p className="eye mono" aria-hidden="true">
+                  <kbd>06</kbd>Sponsors
+                </p>
+                <h2 id="spH" className="h2">
+                  Put your problem
+                  <br />
+                  on the board.
+                </h2>
+                <p className="lede">
+                  150 to 200 students, one day, building on briefs like yours. Five ways in. Pick one and we'll work out the rest together.
+                </p>
+              </div>
+              <div className="spn">
+                <div className="tierkeys" ref={v.setTierKeys} role="radiogroup" aria-label="Sponsor tiers">
+                  {v.tiers.map((t: any, tIdx: number) => (
+                    <React.Fragment key={tIdx}>
+                      <button
+                        type="button"
+                        className={`tkey ${t.cls}`}
+                        role="radio"
+                        aria-checked={t.on}
+                        onClick={t.pick}
+                        style={{ width: t.width }}
+                      >
+                        <span className="tkey-face">
+                          <b>{t.name}</b>
+                          <span className="mono">{t.price}</span>
+                        </span>
+                      </button>
+                    </React.Fragment>
+                  ))}
+                  <p className="tk-note mono">Bigger key, bigger seat at the table.</p>
+                </div>
+                <aside className="memo-wrap" aria-label="Your sponsorship receipt">
+                  <div className={`rcpt ${v.memoClass}`} aria-live="polite">
+                    <p className="rc-c rc-h">CTRL BUILD 2027</p>
+                    <p className="rc-c rc-m">Toronto · March 2027</p>
+                    <div className="rc-line">
+                      <span>{v.tierName} sponsorship</span>
+                      <span>{v.tierPrice}</span>
+                    </div>
+                    <p className="rc-sub">{v.tierLine}</p>
+                    <div className="rc-line rc-tot">
+                      <span>Total</span>
+                      <span>{v.tierPrice}</span>
+                    </div>
+                    <p className="rc-c rc-m">Thanks for backing builders.</p>
+                  </div>
+                  <a className="btn btn-ink" href={v.tierMail}>
+                    Send us this receipt
+                  </a>
+                  <p className="memo-foot">Want something custom? Same inbox.</p>
+                </aside>
+              </div>
+            </div>
+          </section>
+
+          <section id="faq" className="sec" aria-labelledby="faqH">
+            <div className="wrap faq-grid">
+              <div className="faq-tools">
+                <p className="eye mono" aria-hidden="true">
+                  <kbd>07</kbd>FAQ
+                </p>
+                <h2 id="faqH" className="h2">
+                  Questions,
+                  <br />
+                  answered.
+                </h2>
+                <label htmlFor="faqSearch">Search the FAQ</label>
+                <div className="ask">
+                  <span className="ask-k" aria-hidden="true">
+                    ?
+                  </span>
+                  <input
+                    id="faqSearch"
+                    className="search"
+                    type="search"
+                    value={v.q}
+                    onChange={v.setQ}
+                    placeholder="Try: code, team, food"
+                    autoComplete="off"
+                  />
+                </div>
+                <div className="chips" role="group" aria-label="Filter questions by topic">
+                  {v.chips.map((c: any, cIdx: number) => (
+                    <React.Fragment key={cIdx}>
+                      <button type="button" className="chip" aria-pressed={c.on} onClick={c.pick}>
+                        {c.label}
+                        <i aria-hidden="true">{c.n}</i>
+                      </button>
+                    </React.Fragment>
+                  ))}
+                </div>
+                <button type="button" className="lucky" onClick={v.lucky}>
+                  <span className="mono" aria-hidden="true">
+                    Tab
+                  </span>
+                  <span>Pick one for me</span>
+                </button>
+                <p className="count" aria-live="polite">
+                  {v.count}
+                </p>
+              </div>
+              <div className="qa-list">
+                {v.faqs.map((f: any, fIdx: number) => (
+                  <React.Fragment key={fIdx}>
+                    <div className={`qa ${f.cls}`}>
+                      <h3 style={{ margin: '0', fontSize: 'inherit' }}>
+                        <button type="button" aria-expanded={f.open} onClick={f.toggle}>
+                          <span className="num" aria-hidden="true">
+                            {f.n}
+                          </span>
+                          <span className="qt">
+                            <span className="cat">{f.cat}</span>
+                            {f.q0}
+                            {f.hit && (
+                              <>
+                                <mark>{f.q1}</mark>
+                              </>
+                            )}
+                            {f.q2}
+                          </span>
+                          <span className="sign" aria-hidden="true">
+                            {f.sign}
+                          </span>
+                        </button>
+                      </h3>
+                      {f.isOpen && (
+                        <>
+                          <div className="qa-a">
+                            <b aria-hidden="true">A:</b>
+                            <p>{f.a}</p>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </React.Fragment>
+                ))}
+                {v.noMatch && (
+                  <>
+                    <p className="qa-none">
+                      Nothing matches that. Try fewer words, or email <a href="mailto:ctrlbuildto@gmail.com">ctrlbuildto@gmail.com</a>.
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section id="clubs" className="hz dk" ref={v.setHz} aria-labelledby="clH">
+            <div className="hz-pin" ref={v.setHzPin}>
+              <div className="hz-flood" ref={v.setHzFlood} aria-hidden="true"></div>
+              <div className="hz-track" ref={v.setHzTrack}>
+                <div className="hz-panel hz-intro">
+                  <div className="wrap hz-in">
+                    <p className="eye mono" aria-hidden="true">
+                      <kbd>08</kbd>Organizers
+                    </p>
+                    <h2 id="clH" className="h2">
+                      Meet the people
+                      <br />
+                      behind it.
+                    </h2>
+                    <p className="lede">CTRL Build is run by three Rotman Commerce student clubs. Here they are, one at a time.</p>
+                    <p className="hz-hint mono" aria-hidden="true">
+                      Keep scrolling. This bit goes sideways.
+                    </p>
+                  </div>
+                </div>
+                {v.clubs.map((c: any, cIdx: number) => (
+                  <React.Fragment key={cIdx}>
+                    <article className={`hz-panel hz-club ${c.pcls}`} data-hp={c.n} aria-label={c.full}>
+                      <p className="hz-ghost" aria-hidden="true">
+                        {c.letters.map((l: any, lIdx: number) => (
+                          <React.Fragment key={lIdx}>
+                            <span className="hz-lt" data-r={l.r} data-y={l.y} data-j={l.j} style={{ transform: l.rest }}>
+                              {l.ch}
+                            </span>
+                          </React.Fragment>
+                        ))}
+                      </p>
+                      <div className="wrap hz-club-in">
+                        <div className="hz-left">
+                          <a className={`hz-logo ${c.tile}`} href={c.url} target="_blank" rel="noopener">
+                            <img src={c.img} alt={`${c.alt}, visit ${c.short} (opens in a new tab)`} />
+                          </a>
+                          <div className="hz-name">
+                            <h3>{c.short}</h3>
+                            <p>{c.full}</p>
+                            <a className="btn btn-line hz-visit" href={c.url} target="_blank" rel="noopener">
+                              <span>Visit {c.short}</span>
+                              <span className="vh"> (opens in a new tab)</span>
+                            </a>
+                          </div>
+                        </div>
+                        <div className="hz-right">
+                          <p className="mono hz-feed">Latest on Instagram · {c.handle}</p>
+                          <div className="posts">
+                            <a className="post" href={c.ig} target="_blank" rel="noopener">
+                              <span className="post-ph mono">Pinned post</span>
+                              <span className="vh"> on {c.short} Instagram, opens in a new tab</span>
+                            </a>
+                            <a className="post" href={c.ig} target="_blank" rel="noopener">
+                              <span className="post-ph mono">Latest post</span>
+                              <span className="vh"> on {c.short} Instagram, opens in a new tab</span>
+                            </a>
+                            <a className="post" href={c.ig} target="_blank" rel="noopener">
+                              <span className="post-ph mono">Latest post</span>
+                              <span className="vh"> on {c.short} Instagram, opens in a new tab</span>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section id="notify" className="sec cta on-acc" ref={v.setCta} aria-labelledby="ctaH">
+            <div className="wrap">
+              <h2 id="ctaH" className="cta-h">
+                <span className="c1" data-cx="-1">
+                  Stop scrolling.
+                </span>
+                <span className="c2" data-cx="1">
+                  Start building.
+                </span>
+              </h2>
+              <div className="cta-row">
+                <p>Applications open in January. Send us one email and we'll tell you the day they do.</p>
+                <div className="ctas">
+                  <a className="enter" href="mailto:ctrlbuildto@gmail.com?subject=Tell%20me%20when%20CTRL%20Build%20applications%20open">
+                    <span className="mono">Enter</span>
+                    <b>Get notified</b>
+                  </a>
+                </div>
+              </div>
+              <p style={{ marginTop: '28px' }}>
+                <a className="btn btn-line" href="#sponsors">
+                  Sponsor a challenge instead
+                </a>
+              </p>
+            </div>
+          </section>
+        </main>
+
+        <footer className="foot dk" ref={v.setFoot}>
+          <div className="wrap">
+            <div className="foot-top">
+              <div className="ft-col ft-big">
+                <p className="ft-k mono">Got a question?</p>
+                <a className="mail" href="mailto:ctrlbuildto@gmail.com">
+                  ctrlbuildto@gmail.com
+                </a>
+                <p>Students, sponsors, mentors: same inbox. We answer faster than you'd think.</p>
+              </div>
+              <nav className="ft-col" aria-label="Footer">
+                <p className="ft-k mono">Jump to</p>
+                <ul className="ft-links">
+                  <li>
+                    <a href="#what">What it is</a>
+                  </li>
+                  <li>
+                    <a href="#challenges">Challenges</a>
+                  </li>
+                  <li>
+                    <a href="#schedule">Schedule</a>
+                  </li>
+                  <li>
+                    <a href="#tracks">Tracks</a>
+                  </li>
+                  <li>
+                    <a href="#prizes">Prizes</a>
+                  </li>
+                  <li>
+                    <a href="#sponsors">Sponsors</a>
+                  </li>
+                  <li>
+                    <a href="#faq">FAQ</a>
+                  </li>
+                </ul>
+              </nav>
+              <div className="ft-col">
+                <p className="ft-k mono">Run by</p>
+                <div className="foot-logos">
+                  <a href={v.rceoUrl} target="_blank" rel="noopener">
+                    <img src="/logos/rceo.png" alt="RCEO (opens in a new tab)" />
+                  </a>
+                  <a href={v.rcigUrl} target="_blank" rel="noopener" className="tile">
+                    <img src="/logos/rcig.png" alt="RCIG (opens in a new tab)" />
+                  </a>
+                  <a href={v.rcvcUrl} target="_blank" rel="noopener">
+                    <img src="/logos/rcvc.png" alt="RCVC (opens in a new tab)" />
+                  </a>
+                </div>
+              </div>
+            </div>
+            <p className="vh">CTRL Build</p>
+            <div className="fkeys" aria-hidden="true">
+              {v.fkeys.map((f: any, fIdx: number) => (
+                <React.Fragment key={fIdx}>
+                  <span className={`fk ${f.cls}`} data-fk={f.i}>
+                    <span className="fk-face">
+                      <span className="fk-l">{f.ch}</span>
+                    </span>
+                  </span>
+                </React.Fragment>
+              ))}
+            </div>
+            <div className="foot-bot">
+              <button
+                type="button"
+                className="logo-btn"
+                ref={v.setFootLogo}
+                onClick={v.pressLogo}
+                aria-keyshortcuts="Control+B"
+                aria-label="CTRL Build. Press it, or press Control B, to move on. At the end it goes back to the top"
+              >
+                <span className="logo logo--dk" aria-hidden="true">
+                  <span className="kf kc">
+                    <span>Ctrl</span>
+                  </span>
+                  <span className="kf kb">
+                    <span>B</span>
+                  </span>
+                </span>
+              </button>
+              <span className="mono ft-meta">Toronto · March 2027 · 10:00 to 20:00 · Free</span>
+              <span className="mono ft-meta">Ctrl + B anywhere. You know you want to.</span>
+              <button type="button" className="home-key" onClick={v.toTop}>
+                <span className="mono">Home</span>
+                <b>Back to top</b>
+              </button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    );
+  }
+}
