@@ -204,8 +204,8 @@ kbd{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9em;border:
 /* schedule showcase */
 .show{position:relative;height:2950px;background:var(--ink);color:var(--gr);border-top:2px solid var(--ink)}
 .show-pin{position:sticky;top:72px;display:flex;align-items:flex-start;padding:56px 0 48px}
-.show-grid{width:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
-.show-left .h2{font-size:clamp(2.5rem,1rem + 3.6vw,4.5rem)}
+.show-grid{width:100%;display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);gap:56px;align-items:start}
+.show-left .h2{font-size:clamp(2.25rem,1rem + 2.7vw,3.5rem)}
 .show-left{display:flex;flex-direction:column;gap:18px}
 .clock{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:clamp(3rem,1.5rem + 4vw,6.25rem);line-height:1;letter-spacing:-.03em;color:var(--sky);min-height:1em}
 .sched li{display:flex;gap:18px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);color:var(--soft);font-size:18px}
@@ -213,24 +213,17 @@ kbd{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9em;border:
 .sched .t{flex:0 0 64px;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:16px;color:var(--sky);padding:1px 4px}
 .sched li.is-on{color:var(--gr);font-weight:800}
 .sched li.is-on .t{background:var(--sky);color:var(--ink);box-shadow:0 3px 0 var(--acc)}
-.scrub{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-.scrub-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.scrub label,.scrub-range{font-size:14px;font-weight:600;color:var(--soft)}
-.scrub-range{color:var(--sky)}
-.scrub input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:ew-resize}
+.scrub{margin-top:26px}
+.scrub input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;cursor:ew-resize}
 .scrub input:focus{outline:none}
-.scrub input::-webkit-slider-runnable-track{height:12px;box-sizing:border-box;border:1px solid var(--line);background:linear-gradient(var(--sky),var(--sky)) 0 0 / calc(15px + var(--p,0) * (100% - 30px)) 100% no-repeat,repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(191,208,226,.18) calc(10% - 1px) 10%),#0A1D33;box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
-.scrub input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-12px;box-sizing:border-box;background:var(--sky);border:2px solid var(--ink);box-shadow:0 6px 0 var(--acc);transition:transform .1s ease-out,box-shadow .1s ease-out}
-.scrub input:hover::-webkit-slider-thumb{transform:translateY(2px);box-shadow:0 4px 0 var(--acc)}
-.scrub input:active::-webkit-slider-thumb{transform:translateY(6px);box-shadow:0 0 0 var(--acc),inset 0 4px 0 rgba(0,0,0,.25)}
+.scrub input::-webkit-slider-runnable-track{height:6px;background:linear-gradient(var(--sky),var(--sky)) 0 0 / calc(8px + var(--p,0) * (100% - 16px)) 100% no-repeat,var(--line)}
+.scrub input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-5px;border:0;border-radius:0;background:var(--sky)}
 .scrub input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--gr);outline-offset:3px}
-.scrub input::-moz-range-track{height:12px;box-sizing:border-box;border:1px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(191,208,226,.18) calc(10% - 1px) 10%),#0A1D33;box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
-.scrub input::-moz-range-progress{height:12px;background:var(--sky)}
-.scrub input::-moz-range-thumb{width:30px;height:30px;box-sizing:border-box;border-radius:0;background:var(--sky);border:2px solid var(--ink);box-shadow:0 6px 0 var(--acc);transition:transform .1s ease-out,box-shadow .1s ease-out}
-.scrub input:hover::-moz-range-thumb{transform:translateY(2px);box-shadow:0 4px 0 var(--acc)}
-.scrub input:active::-moz-range-thumb{transform:translateY(6px);box-shadow:0 0 0 var(--acc)}
+.scrub input::-moz-range-track{height:6px;background:var(--line)}
+.scrub input::-moz-range-progress{height:6px;background:var(--sky)}
+.scrub input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:0;background:var(--sky)}
 .scrub input:focus-visible::-moz-range-thumb{outline:3px solid var(--gr);outline-offset:3px}
-.stage{position:relative;aspect-ratio:16 / 11;background:var(--ink);color:var(--ink);border:2px solid var(--sky);box-shadow:0 12px 0 var(--acc);overflow:hidden}
+.stage{position:relative;aspect-ratio:16 / 11;background:var(--ink);color:var(--ink);box-shadow:0 12px 0 var(--acc);overflow:hidden}
 .scene{position:absolute;inset:0;padding:clamp(18px,1rem + 2vw,48px);display:flex;flex-direction:column;justify-content:center;gap:18px;opacity:0}
 .scene[data-scene="3"]{opacity:1}
 .s-tag{font-size:14px;font-weight:600;color:var(--mu)}
@@ -540,7 +533,7 @@ kbd{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9em;border:
 .hz-panel{position:relative;width:25%;height:100%;flex:0 0 25%;display:flex;align-items:center;overflow:hidden}
 .hz-in{width:100%;display:flex;flex-direction:column;gap:28px}
 .hz-hint{color:var(--sky);font-size:16px;font-weight:600}
-.hz-ghost{display:flex;gap:.02em;position:absolute;left:-2%;bottom:-6%;font-weight:900;font-size:clamp(9rem,4rem + 18vw,24rem);line-height:.8;letter-spacing:-.06em;color:#14304F;white-space:nowrap;pointer-events:none;will-change:transform}
+.hz-ghost{display:flex;gap:.02em;position:absolute;left:3%;bottom:-6%;font-weight:900;font-size:clamp(9rem,4rem + 18vw,24rem);line-height:.8;letter-spacing:-.06em;color:#14304F;white-space:nowrap;pointer-events:none;will-change:transform}
 .hz-club-in{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:center}
 .hz-lt{display:inline-block;will-change:transform}
 .hz-left{display:flex;align-items:center;gap:36px}
@@ -627,15 +620,15 @@ kbd{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9em;border:
 /* continuous flow: one surface. The backdrop colour morphs with scroll, sections dissolve into each other, keycaps drift behind everything */
 .cb{isolation:isolate}
 .sec,.foot,.cta,.strip{position:relative}
-.bd{display:none}
-.cb[data-flow] .bd{display:block;position:sticky;top:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--gr)}
-.bd i{position:absolute;top:0;border:2px solid var(--gk,rgba(14,37,64,.12));box-shadow:0 8px 0 var(--gk,rgba(14,37,64,.12));will-change:transform}
-.bd i.ghost-down{animation:bdPress .42s ease-out}
+.backdrop{display:none}
+.cb[data-flow] .backdrop{display:block;position:sticky;top:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--gr)}
+.backdrop i{position:absolute;top:0;border:2px solid var(--gk,rgba(14,37,64,.12));box-shadow:0 8px 0 var(--gk,rgba(14,37,64,.12));will-change:transform}
+.backdrop i.ghost-down{animation:bdPress .42s ease-out}
 @keyframes bdPress{0%{translate:0 0}22%,55%{translate:0 8px;box-shadow:0 0 0 var(--gk,rgba(14,37,64,.12));background:var(--gk,rgba(14,37,64,.12))}100%{translate:0 0}}
 .cb[data-flow] main>section,.cb[data-flow] .foot{background:transparent;border-color:transparent;will-change:opacity}
 .cb[data-flow] .hero .ghosts{display:none}
 .cb[data-flow] .hz-flood{visibility:hidden}
-.rm .bd{display:none!important}
+.rm .backdrop{display:none!important}
 .spine{position:sticky;top:0;height:0;z-index:25}
 .spine-in{position:absolute;right:8px;top:104px;display:flex;flex-direction:column;gap:8px}
 .sp{position:relative;display:block;padding-bottom:4px;text-decoration:none}
@@ -753,7 +746,7 @@ kbd{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9em;border:
 .hz-name h3{font-size:3rem}
 .hz-name p{font-size:15px}
 .hz-visit{min-height:48px}
-.hz-ghost{font-size:9rem;bottom:2%}
+.hz-ghost{left:2%;font-size:clamp(6.5rem,33vw,9rem);bottom:2%}
 .posts{gap:8px}
 .post{padding:8px}
 .post::before{inset:8px 8px 30px}

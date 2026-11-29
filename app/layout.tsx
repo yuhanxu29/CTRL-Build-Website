@@ -10,7 +10,6 @@ export const metadata: Metadata = {
   title: 'CTRL Build: Build boldly',
   description: DESCRIPTION,
   alternates: { canonical: '/' },
-  icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
   openGraph: {
     type: 'website',
     url: SITE,

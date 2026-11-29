@@ -281,7 +281,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       if (self.isRM()) return;
       var r = self.el.root;
       if (!r) return;
-      Array.prototype.forEach.call(r.querySelectorAll('.ghosts .ghost, .bd i'), function (gh, i) {
+      Array.prototype.forEach.call(r.querySelectorAll('.ghosts .ghost, .backdrop i'), function (gh, i) {
         setTimeout(function () {
           gh.classList.remove('ghost-down');
           void gh.offsetWidth;
@@ -513,8 +513,8 @@ export default class CtrlBuild extends React.Component<any, any> {
     this.fxX = q('.hero [data-rx]');
     this.fxC = q('[data-cx]');
     this.pg = q('main > section').concat(q('.foot'));
-    this.bd = r.querySelector('.bd');
-    this.bdk = q('.bd i');
+    this.bd = r.querySelector('.backdrop');
+    this.bdk = q('.backdrop i');
     this.sps = q('[data-sp]');
     this.secEls = ['what', 'challenges', 'schedule', 'tracks', 'prizes', 'sponsors', 'faq', 'clubs'].map(function (id) {
       return r.querySelector('#' + id);
@@ -1929,7 +1929,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     const v = this.renderVals();
     return (
       <div className={`cb ${v.rootClass}`} ref={v.setRoot} tabIndex={-1} onPointerDown={v.onTap}>
-        <div className="bd" aria-hidden="true">
+        <div className="backdrop" aria-hidden="true">
           <i style={{ left: '4%', width: '150px', height: '96px' }} data-f="0.1" data-b="0.08"></i>
           <i style={{ left: '22%', width: '64px', height: '64px' }} data-f="0.32" data-b="0.55"></i>
           <i style={{ left: '38%', width: '96px', height: '96px' }} data-f="0.18" data-b="0.3"></i>
@@ -2364,17 +2364,6 @@ export default class CtrlBuild extends React.Component<any, any> {
                       </React.Fragment>
                     ))}
                   </ol>
-                  <div className="scrub">
-                    <div className="scrub-top">
-                      <label htmlFor="scrub" className="mono">
-                        Scrub the day
-                      </label>
-                      <span className="mono scrub-range" aria-hidden="true">
-                        10:00 – 20:00
-                      </span>
-                    </div>
-                    <input id="scrub" type="range" min="0" max="680" step="5" ref={v.setRange} onChange={v.onScrub} />
-                  </div>
                 </div>
                 <div>
                   <div className={`stage ${v.stageClass}`} ref={v.setStage} aria-hidden="true">
@@ -2527,6 +2516,12 @@ export default class CtrlBuild extends React.Component<any, any> {
                         Applications open in January
                       </p>
                     </div>
+                  </div>
+                  <div className="scrub">
+                    <label htmlFor="scrub" className="vh">
+                      Scrub through the day
+                    </label>
+                    <input id="scrub" type="range" min="0" max="680" step="5" ref={v.setRange} onChange={v.onScrub} />
                   </div>
                 </div>
               </div>
