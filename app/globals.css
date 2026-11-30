@@ -967,7 +967,7 @@ kbd{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9em;border:
 }
 /* challenges and tracks as one console: terminal + this track's brief, track keys under them, the team's desk alongside */
 .ct{display:grid;grid-template-columns:minmax(0,1fr) 292px 300px;grid-template-areas:"mon brief desk" "keys keys desk";gap:22px 24px;align-items:stretch}
-.ct .mon{grid-area:mon;margin-bottom:10px;min-height:260px}
+.ct .mon{grid-area:mon;margin-bottom:10px}
 .ct-brief{grid-area:brief;display:flex}
 .ct .kbd{grid-area:keys}
 .ct .desk{grid-area:desk}
@@ -977,5 +977,13 @@ kbd{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9em;border:
 .ct-card .card-foot{justify-content:space-between}
 .ct .mon-l1{font-size:clamp(1.25rem,.9rem + 1.2vw,2.1rem)}
 #tracks{position:absolute}
+.cb #challenges.sec{padding:clamp(2.5rem,1.5rem + 3vw,4.5rem) 0}
+#challenges .board-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:end;gap:14px 48px;margin-bottom:clamp(22px,2.4vw,34px)}
+#challenges .board-head .eye{grid-column:1 / -1}
+#challenges .h2{font-size:clamp(2.5rem,1rem + 3.9vw,4.6rem)}
+#challenges .lede{max-width:none;padding-bottom:6px}
+.ct .mon{min-height:210px}
+.ct .tk{min-height:92px}
+.ct .tk-face{min-height:84px}
 @media (max-width:1180px){.ct{grid-template-columns:minmax(0,1fr) 280px;grid-template-areas:"mon brief" "keys keys" "desk desk"}}
-@media (max-width:900px){.ct{grid-template-columns:minmax(0,1fr);grid-template-areas:"mon" "keys" "brief" "desk";gap:18px}.ct .mon{min-height:200px;margin-bottom:0}.ct-card .grip{display:none}}
+@media (max-width:900px){#challenges .board-head{grid-template-columns:minmax(0,1fr)}.ct{grid-template-columns:minmax(0,1fr);grid-template-areas:"mon" "keys" "brief" "desk";gap:18px}.ct .mon{min-height:200px;margin-bottom:0}.ct-card .grip{display:none}}

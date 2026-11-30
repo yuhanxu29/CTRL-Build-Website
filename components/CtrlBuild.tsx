@@ -2919,7 +2919,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       memoClass: st.memoN > 0 && !rm ? (st.memoN % 2 ? 'pa' : 'pb') : '',
       spine: [
         ['what', 'What it is'],
-        ['challenges', 'Challenges and tracks'],
+        ['challenges', 'Tracks'],
         ['prizes', 'Prizes'],
         ['schedule', 'Schedule'],
         ['sponsors', 'Sponsors'],
@@ -3113,7 +3113,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                 What it is
               </a>
               <a className="nl" href="#challenges">
-                Challenges and tracks
+                Tracks
               </a>
               <a className="nl nl-x" href="#prizes">
                 Prizes
@@ -3153,7 +3153,7 @@ export default class CtrlBuild extends React.Component<any, any> {
               What it is
             </a>
             <a className="nl" href="#challenges" onClick={v.closeMenu}>
-              Challenges and tracks
+              Tracks
             </a>
             <a className="nl" href="#prizes" onClick={v.closeMenu}>
               Prizes
@@ -3420,7 +3420,7 @@ export default class CtrlBuild extends React.Component<any, any> {
             <div className="wrap">
               <div className="board-head">
                 <p className="eye mono" aria-hidden="true">
-                  <kbd>02</kbd>Challenges and tracks
+                  <kbd>02</kbd>Tracks
                 </p>
                 <h2 id="chH" className="h2">
                   Pick a lane.
@@ -4188,7 +4188,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                     <a href="#what">What it is</a>
                   </li>
                   <li>
-                    <a href="#challenges">Challenges and tracks</a>
+                    <a href="#challenges">Tracks</a>
                   </li>
                   <li>
                     <a href="#prizes">Prizes</a>
