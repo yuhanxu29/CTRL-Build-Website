@@ -46,3 +46,12 @@ This repo is connected to the Vercel project `ctrl-build`. Every push to `main` 
 - Paste the Google Form link into `NOTIFY_URL` in `app/page.tsx`. Every "Get notified" button uses it; until then they open an email.
 - Replace placeholders: the Instagram post tiles, the RCIG and RCVC Instagram handles and the RCVC link (`app/page.tsx`), sample briefs, prize amounts.
 - If the site moves to a paid domain, update `SITE` in `app/layout.tsx`.
+
+## Past events and sponsors
+
+The section after Organizers shows event photos on a curved monitor above a keyboard of sponsor logos.
+
+- Photos live in `public/events/` and logos in `public/sponsors/`.
+- The lists are `this.PH` (photos) and `this.SP` (sponsors: name, logo, link, club, key width, keyboard key) near the top of `components/CtrlBuild.tsx`. `this.KBROWS` sets which sponsor sits on which key.
+- A sponsor with an empty link shows "No site on file yet" on its card.
+

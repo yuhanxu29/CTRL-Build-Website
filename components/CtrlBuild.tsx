@@ -280,6 +280,119 @@ export default class CtrlBuild extends React.Component<any, any> {
     this.lastMoved = 0;
     this.push = { x: 0, y: 0, t: 0 };
     this.stampN = 0;
+    this.PH = [
+      ['/events/8526.webp', 1.333, 'Launch Your Big Idea', 'A team pitching for $10,000 to a table of judges'],
+      ['/events/3439.webp', 0.75, 'Venture Summit', 'The Venture Summit stage seen from the balcony, with a full audience'],
+      ['/events/0058.webp', 1.333, 'Networking night', 'Students talking around a round table at a networking night'],
+      ['/events/d2491.webp', 1.778, 'Case competition', 'A speaker at a podium addressing rows of students in business dress'],
+      ['/events/8587.webp', 0.5625, 'Launch Your Big Idea', 'A team holding an oversized $10,000 Rotman Commerce cheque'],
+      ['/events/0056.webp', 1.5, 'Panel night', 'Four panellists by the windows, with students listening at round tables'],
+      ['/events/0053.webp', 0.75, 'Clubs fair', 'Two RCIG members at their booth, holding flyers and cookies'],
+      ['/events/0060.webp', 1.5, 'Full house', 'Around a hundred students posing together in a bright hall'],
+      ['/events/3450.webp', 0.75, 'Fireside chat', 'Two speakers on stage under a slide that reads Fireside Chat'],
+      ['/events/0061.webp', 1.495, 'Networking night', 'Three students deep in conversation at a table'],
+      ['/events/8608.webp', 0.75, 'Launch Your Big Idea', 'Everyone from Launch Your Big Idea posing in front of the LYBI screens'],
+      ['/events/1518.webp', 1.333, 'Speaker night', 'A room of round tables facing a screen during a speaker session'],
+      ['/events/d2503.webp', 1.778, 'Case competition', 'Students in suits working on laptops before they present'],
+      ['/events/2002.webp', 0.75, 'Panel night', 'Five panellists facing the room, with a Panelists slide on the screen'],
+      ['/events/0062.webp', 1.5, 'Networking night', 'Students talking over drinks at a round table'],
+      ['/events/0057.webp', 1.333, 'RCIG team', 'About thirty RCIG members in black, posing on a chequered floor'],
+      ['/events/3598.webp', 0.75, 'Panel night', 'A five-person panel in front of two screens, seen from the back of the room'],
+      ['/events/0059.webp', 1.5, 'Speaker night', 'A full room of students at round tables during a talk'],
+      ['/events/d2496.webp', 0.5625, 'Case competition', 'A speaker presenting the rules and guidelines to a seated room'],
+      ['/events/0052.webp', 1.495, 'Networking night', 'Two students talking at a round table by the window'],
+      ['/events/9429.webp', 0.75, 'Panel night', 'A panel under globe lights in a dark venue, with a seated audience'],
+      ['/events/1525.webp', 1.333, 'Speaker night', 'Wide view of a packed room watching a presentation'],
+      ['/events/4044.webp', 0.755, 'Panel night', 'A panel of five speakers under a screen that reads Panel'],
+      ['/events/0055.webp', 1.333, 'Clubs fair', 'Students talking beside a Rotman Commerce Innovation Group banner'],
+      ['/events/1533.webp', 0.75, 'Networking night', 'Students eating and talking at a round table'],
+      ['/events/0054.webp', 1.495, 'Networking night', 'Two students talking at a networking event'],
+    ];
+    this.SP = [
+      ['adidas', '/sponsors/adidas.png', 'https://www.adidas.ca/', 'RCEO', 1, 'Digit1'],
+      ['Airbnb', '/sponsors/airbnb.png', 'https://www.airbnb.ca/', 'RCEO', 1, 'Digit2'],
+      ['Avanade', '/sponsors/avanade.png', 'https://www.avanade.com/', 'RCEO', 1, 'Digit3'],
+      ['BDC', '/sponsors/bdc.png', 'https://www.bdc.ca/', 'RCEO', 1, 'Digit4'],
+      ['Finastra', '/sponsors/finastra.png', 'https://www.finastra.com/', 'RCEO', 1, 'Digit5'],
+      ['Flybits', '/sponsors/flybits.png', 'https://www.flybits.com/', 'RCEO', 1, 'Digit6'],
+      ["Hudson's Bay Company", '/sponsors/hbc.png', 'https://www.hbc.com/', 'RCEO', 1, 'Digit7'],
+      ['Manulife', '/sponsors/manulife.png', 'https://www.manulife.ca/', 'RCEO', 1, 'Digit8'],
+      ['Optimize Wealth Management', '/sponsors/optimize.png', 'https://www.optimize.ca/', 'RCEO', 1, 'Digit9'],
+      ['Pearly', '/sponsors/pearly.png', '', 'RCEO', 1, 'Digit0'],
+      ['P&G', '/sponsors/pg.png', 'https://www.pg.ca/', 'RCEO', 1, 'Minus'],
+      ['Red Bull', '/sponsors/redbull.png', 'https://www.redbull.com/', 'RCEO', 1, 'Equal'],
+      ['Google', '/sponsors/google.png', 'https://about.google/', 'RCVC and RCIG', 2, 'Backspace'],
+      ['MaRS', '/sponsors/mars.png', 'https://www.marsdd.com/', 'RCEO and RCIG', 1.5, 'Tab'],
+      ['Society Socks', '/sponsors/societysocks.png', 'https://www.societysocks.ca/', 'RCEO', 1, 'KeyQ'],
+      ['T&T Supermarket', '/sponsors/tnt.png', 'https://www.tntsupermarket.com/', 'RCEO', 1, 'KeyW'],
+      ['TELUS', '/sponsors/telus.png', 'https://www.telus.com/', 'RCEO', 1, 'KeyE'],
+      ['Uber Eats', '/sponsors/ubereats.png', 'https://www.ubereats.com/', 'RCEO', 1, 'KeyR'],
+      ['RCEO sponsor', '/sponsors/partner-1.png', '', 'RCEO', 1, 'KeyT'],
+      ['RCEO sponsor', '/sponsors/partner-2.png', '', 'RCEO', 1, 'KeyY'],
+      ['Forum Ventures', '/sponsors/forum-ventures.png', 'https://www.forumvc.com/', 'RCVC', 1, 'KeyU'],
+      ['Relay Ventures', '/sponsors/relay-ventures.png', 'https://relayventures.com/', 'RCVC', 1, 'KeyI'],
+      ['ArcTern Ventures', '/sponsors/arctern-ventures.png', 'https://www.arcternventures.com/', 'RCVC', 1, 'KeyO'],
+      ['Inovia', '/sponsors/inovia.png', 'https://www.inovia.vc/', 'RCVC', 1, 'KeyP'],
+      ['Two Small Fish Ventures', '/sponsors/two-small-fish.png', 'https://www.twosmallfish.vc/', 'RCVC', 1, 'BracketLeft'],
+      ['KPMG', '/sponsors/kpmg.png', 'https://home.kpmg/ca/en/home.html', 'RCIG', 1.5, 'BracketRight'],
+      ['Shopify', '/sponsors/shopify.png', 'https://www.shopify.com/', 'RCEO', 1.75, 'CapsLock'],
+      ['White Star Capital', '/sponsors/white-star-capital.png', 'https://whitestarcapital.com/', 'RCVC', 1, 'KeyA'],
+      ['Front Row Ventures', '/sponsors/front-row-ventures.png', 'https://www.frontrow.ventures/', 'RCVC', 1, 'KeyS'],
+      ['Portage', '/sponsors/portage.png', 'https://www.portageinvest.com/', 'RCVC', 1, 'KeyD'],
+      ['NEXT Canada', '/sponsors/next-canada.png', 'https://www.nextcanada.com/', 'RCVC', 1, 'KeyF'],
+      ['BDO', '/sponsors/bdo.png', 'https://www.bdo.ca/en-ca/home/', 'RCIG', 1, 'KeyG'],
+      ['CIBC', '/sponsors/cibc.png', 'https://www.cibc.com/en/about-cibc.html', 'RCIG', 1, 'KeyH'],
+      ['IBM', '/sponsors/ibm.png', 'https://www.ibm.com/ca-en', 'RCIG', 1, 'KeyJ'],
+      ['TD', '/sponsors/td.png', 'https://www.td.com/ca/en/about-td/', 'RCIG', 1, 'KeyK'],
+      ['Think Dirty', '/sponsors/thinkdirty.png', 'https://www.thinkdirtyapp.com/', 'RCIG', 1, 'KeyL'],
+      ['Market Gravity', '/sponsors/marketgravity.png', 'https://www.marketgravity.com/', 'RCIG', 1, 'Semicolon'],
+      ['Microsoft', '/sponsors/microsoft.png', 'https://www.microsoft.com/', 'RCEO', 2.25, 'Enter'],
+      ['Deloitte', '/sponsors/deloitte.png', 'https://www2.deloitte.com/ca/en.html', 'RCIG', 2.25, 'ShiftLeft'],
+      ['VIA Rail', '/sponsors/viarail.png', 'https://corpo.viarail.ca/en', 'RCIG', 1, 'KeyZ'],
+      ['Simplii Financial', '/sponsors/simplii.png', 'https://www.simplii.com/en/about-us.html', 'RCIG', 1, 'KeyX'],
+      ['WWF', '/sponsors/wwf.png', 'https://wwf.ca/', 'RCIG', 1, 'KeyC'],
+      ['Purpose Investments', '/sponsors/purpose.png', 'https://www.purposeinvest.com/', 'RCIG', 1, 'KeyV'],
+      ['Banting & Best Centre', '/sponsors/ute.png', 'http://entrepreneurs.utoronto.ca/', 'RCIG', 1, 'KeyB'],
+      ['TJX', '/sponsors/tjx.png', 'https://www.tjx.com/', 'RCIG', 1, 'KeyN'],
+      ['ThoughtWire', '/sponsors/thoughtwire.png', 'https://www.thoughtwire.com/', 'RCIG', 1, 'KeyM'],
+      ['Catalyst', '/sponsors/catalyst.png', 'https://www.catalyst.org/', 'RCIG', 1, 'Comma'],
+      ['Goldstruck', '/sponsors/goldstruck.png', 'http://www.goldstruck.ca/', 'RCIG', 1, 'Period'],
+      ['McKinsey & Company', '/sponsors/mckinsey.png', 'https://www.mckinsey.com/', 'RCIG', 2.75, 'ShiftRight'],
+      ['Rotman School of Management', '/sponsors/rotman.png', 'https://www.rotman.utoronto.ca/', 'RCIG', 2.5, 'AltRight'],
+    ];
+    this.KBROWS = [
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+      [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37],
+      [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
+      [49],
+    ];
+    this.spX = [];
+    /* Built once: nothing here changes after the first render. */
+    this.evView = (function (PH, SP, ROWS) {
+      var ph = PH.map(function (e) {
+        return { src: e[0], ar: e[1], tag: e[2], alt: e[3] };
+      });
+      var slices = [];
+      for (var i = 0; i < 36; i++) slices.push('cs' + (i === 0 ? ' e0' : i === 35 ? ' e1' : ''));
+      return {
+        slices: slices,
+        strips: [
+          ph.filter(function (p, i) {
+            return i % 2 === 0;
+          }),
+          ph.filter(function (p, i) {
+            return i % 2 === 1;
+          }),
+        ],
+        rows: ROWS.map(function (row) {
+          return row.map(function (i) {
+            var l = SP[i];
+            return { i: i, name: l[0], src: l[1], u: l[4], cls: 'kk' + (l[4] > 1 ? ' big' : ''), code: l[5] };
+          });
+        }),
+      };
+    })(this.PH, this.SP, this.KBROWS);
     this.onTap = function (e) {
       self.tap(e);
     };
@@ -302,6 +415,7 @@ export default class CtrlBuild extends React.Component<any, any> {
         self.closeSponsor();
         return;
       }
+      if (k === 'Escape' && self.kbEsc(e)) return;
       /* Ctrl (or Cmd on a Mac) and B each press their own key on screen. Together they fire. */
       if (!e.repeat && !field) {
         if (isC) self.kc = true;
@@ -319,6 +433,7 @@ export default class CtrlBuild extends React.Component<any, any> {
         }
         return;
       }
+      if (!field && !self.state.sp && self.kbType(e)) return;
       if (e.repeat || field) return;
       /* A shortcut that belongs to the browser (copy, reload, new tab): stay out of its way. */
       if ((e.ctrlKey || e.metaKey) && !isC) return;
@@ -327,6 +442,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       self.snd('keyDown', 0.9, self.keyPitch(e));
     };
     this.onKeyUp = function (e) {
+      if (e.key === 'Escape') self.kbEscUp();
       var k = e.key,
         isC = k === 'Control' || k === 'Meta';
       if (isC || k === 'b' || k === 'B') {
@@ -384,6 +500,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       self.holdLogo();
     };
     this.onNavClick = function (e) {
+      self.kbOutside(e);
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
       if (!a) return;
@@ -780,6 +897,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     this.fxX = q('.hero [data-rx]');
     this.fxC = q('[data-cx]');
     this.pg = q('main > section').concat(q('.foot'));
+    this.evSetup();
     this.bd = r.querySelector('.backdrop');
     this.bdk = q('.backdrop i');
     this.sps = q('[data-sp]');
@@ -903,6 +1021,432 @@ export default class CtrlBuild extends React.Component<any, any> {
   }
 
   /* ---------- keycap physics ---------- */
+  colOf(el) {
+    var c = el.classList;
+    return c.contains('cta') ? [43, 95, 158] : c.contains('skyband') ? [140, 203, 239] : c.contains('dk') ? [14, 37, 64] : [238, 243, 248];
+  }
+  /* ---- sponsor keyboard ---- */
+  evSetup() {
+    var r = this.el.root,
+      self = this;
+    if (!r) return;
+    var sec = r.querySelector('#events');
+    if (!sec || sec.__ev) return;
+    sec.__ev = 1;
+    this.evSec = sec;
+    var one = function (s) {
+        return sec.querySelector(s);
+      },
+      all = function (s) {
+        return Array.prototype.slice.call(sec.querySelectorAll(s));
+      };
+    var wrap = one('[data-kbw]');
+    if (!wrap) return;
+    var ev = 'monitor',
+      REST = ev === 'desk' ? [34, -1, 0.7] : [28, -2, 1];
+    var K = (this.kbd = {
+      wrap: wrap,
+      stage: one('[data-kbs]'),
+      pop: one('[data-kbp]'),
+      hint: one('[data-kbh]'),
+      sel: null,
+      cap: false,
+      codes: {},
+      escT: 0,
+      outT: 0,
+      boards: all('[data-kb]').map(function (el) {
+        return { el: el, rx0: REST[0], rz0: REST[1], gain: REST[2], rx: REST[0], rz: REST[1], dip: 0, dv: 0 };
+      }),
+      fst: one('[data-fst]'),
+      fsl: one('[data-fsl]'),
+      fkeys: all('[data-fk]'),
+      lkeys: all('[data-kb] .kk'),
+    });
+    all('[data-code]').forEach(function (k) {
+      var c = k.getAttribute('data-code');
+      if (c) K.codes[c] = k;
+    });
+    var alias = { Backslash: 'BracketRight', Quote: 'Semicolon', Slash: 'Period', ControlRight: 'AltRight', ContextMenu: 'AltRight' };
+    Object.keys(alias).forEach(function (a) {
+      if (K.codes[alias[a]]) K.codes[a] = K.codes[alias[a]];
+    });
+    wrap.addEventListener('pointerdown', function (e) {
+      var k = e.target.closest('.kk');
+      if (k && !k.classList.contains('kk-brand')) {
+        self.snd('keyDown', 0.9, 1, 0);
+        self.kbDip(k, 70);
+      }
+      if (e.target.closest('[data-kb]')) self.kbCap(true);
+    });
+    wrap.addEventListener('click', function (e) {
+      var f = e.target.closest('[data-fk]'),
+        k = e.target.closest('[data-kk]');
+      if (f) {
+        self.kbFilter(f.getAttribute('data-fk'));
+        return;
+      }
+      if (e.target.closest('[data-kesc]')) {
+        self.kbPress(null);
+        self.kbEscHint();
+        return;
+      }
+      if (k) self.kbPress(k);
+      else if (e.target.closest('[data-kbx]')) {
+        var was = K.sel;
+        self.kbPress(null);
+        if (was && was.focus) was.focus({ preventScroll: true });
+      }
+    });
+    /* Once the pointer is on the board, typing belongs to it. */
+    K.stage.addEventListener('pointerover', function (e) {
+      if (!K.cap && e.target.closest('[data-kb]')) {
+        self.kbCap(true);
+        var a = document.activeElement;
+        if ((!a || a === document.body) && r.focus) r.focus({ preventScroll: true });
+      }
+    });
+    if (K.fst) this.kbFilter('');
+    this.spTracks = all('[data-spt]');
+    this.spTracks.forEach(function (t) {
+      t.__curve = !!t.closest('[data-cmon]');
+    });
+    var cm = one('[data-cmon]');
+    this.cmon = cm ? { el: cm, sl: all('[data-cs]'), st: one('[data-cst]'), chin: one('[data-cchin]'), w: 0 } : null;
+    if (cm)
+      Array.prototype.forEach.call(cm.querySelectorAll('img'), function (im) {
+        im.loading = 'eager';
+      });
+    this.curveLayout();
+  }
+  /* Curved monitor geometry, in px. The screen is an arc of a circle seen from its centre side: about 46 degrees end to end,
+   close to a 1000R super-ultrawide. Edges sit at z = 0 and the middle sits `sag` further back. */
+  curveLayout() {
+    var c = this.cmon;
+    if (!c) return;
+    var W = c.el.clientWidth;
+    if (!W || W === c.w) return;
+    c.w = W;
+    c.flat = W < 700;
+    if (c.flat) {
+      c.st.style.width = '';
+      c.st.style.marginLeft = '';
+      return;
+    }
+    var tm = 0.4,
+      R = W / (2 * Math.sin(tm)),
+      arc = 2 * R * tm,
+      n = c.sl.length,
+      dt = (2 * tm) / n,
+      w = 2 * R * Math.sin(dt / 2) + 0.8;
+    c.R = R;
+    c.arc = arc;
+    c.tm = tm;
+    c.ct = Math.cos(tm);
+    c.sl.forEach(function (el, i) {
+      var th = -tm + dt * (i + 0.5);
+      el.style.width = w.toFixed(2) + 'px';
+      el.style.marginLeft = (-w / 2).toFixed(2) + 'px';
+      el.style.transform =
+        'translate3d(' +
+        (R * Math.sin(th)).toFixed(2) +
+        'px,0,' +
+        (R * (c.ct - Math.cos(th))).toFixed(2) +
+        'px) rotateY(' +
+        ((-th * 180) / Math.PI).toFixed(3) +
+        'deg)';
+    });
+    c.st.style.width = arc.toFixed(1) + 'px';
+    c.st.style.marginLeft = (-arc / 2).toFixed(1) + 'px';
+    if (c.chin) c.chin.style.transform = 'translate3d(-50%,0,' + (R * (c.ct - 1) + 1).toFixed(1) + 'px)';
+  }
+  kbBoardOf(k) {
+    var K = this.kbd;
+    for (var i = 0; i < K.boards.length; i++) if (K.boards[i].el.contains(k)) return K.boards[i];
+    return K.boards[0];
+  }
+  kbDip(k, v) {
+    if (this.isRM()) return;
+    this.kbBoardOf(k).dv += v;
+  }
+  /* "In focus": the board takes every key, function keys included, until the visitor holds Esc, clicks away or scrolls past it. */
+  kbCap(on) {
+    var K = this.kbd;
+    if (!K || K.cap === on) return;
+    K.cap = on;
+    clearTimeout(K.escT);
+    if (on) {
+      K.wrap.setAttribute('data-cap', '1');
+      K.wrap.removeAttribute('data-out');
+      if (K.hint) K.hint.textContent = 'Hold Esc to leave the keyboard';
+    } else {
+      K.wrap.removeAttribute('data-cap');
+      K.wrap.removeAttribute('data-esc');
+    }
+  }
+  kbEscHint() {
+    var K = this.kbd;
+    if (!K || !K.cap) return;
+    K.wrap.removeAttribute('data-esc');
+    void K.wrap.offsetWidth;
+    K.wrap.setAttribute('data-esc', '1');
+  }
+  /* Esc: a tap closes the open card and flashes the hint; holding it gives the keys back to the page. */
+  kbEsc(e) {
+    var K = this.kbd,
+      self = this;
+    if (!K || (!K.sel && !K.cap)) return false;
+    if (e.repeat) return true;
+    if (K.sel) {
+      var was = K.sel;
+      this.kbPress(null);
+      if (was.focus) was.focus({ preventScroll: true });
+    }
+    if (K.cap) {
+      this.kbFlash(K.codes.Escape);
+      this.kbEscHint();
+      clearTimeout(K.escT);
+      K.escT = setTimeout(function () {
+        self.kbCap(false);
+        self.snd('keyUp', 0.9, 0.8, 0);
+        if (K.hint) K.hint.textContent = 'Keys are yours again. Click the keyboard to come back.';
+        K.wrap.setAttribute('data-out', '1');
+        clearTimeout(K.outT);
+        K.outT = setTimeout(function () {
+          K.wrap.removeAttribute('data-out');
+        }, 2600);
+      }, 650);
+    }
+    return true;
+  }
+  kbEscUp() {
+    var K = this.kbd;
+    if (K) clearTimeout(K.escT);
+  }
+  kbFlash(k) {
+    if (!k) return;
+    k.setAttribute('data-on', '1');
+    setTimeout(function () {
+      k.removeAttribute('data-on');
+    }, 170);
+  }
+  /* Select a key (or pass null to let go). All state lives in data attributes, so nothing else on the page can undo it. */
+  kbPress(k) {
+    var K = this.kbd;
+    if (!K) return;
+    if (K.sel) K.sel.removeAttribute('data-on');
+    if (!k || k === K.sel) {
+      if (K.sel) this.snd('keyUp', 0.8, 1, 0);
+      K.sel = null;
+      K.wrap.removeAttribute('data-sel');
+      return;
+    }
+    var d = this.SP[+k.getAttribute('data-kk')],
+      set = function (sel, v) {
+        var el = K.wrap.querySelector(sel);
+        if (el) el.textContent = v;
+      };
+    K.sel = k;
+    k.setAttribute('data-on', '1');
+    var im = K.wrap.querySelector('[data-kbi]');
+    if (im) im.src = d[1];
+    set('[data-kbn]', d[0]);
+    set('[data-kbc]', (d[3] === 'RCVC' || d[3] === 'RCIG' || d[3].indexOf('RCVC and') === 0 ? 'Partner of ' : 'Worked with ') + d[3]);
+    var a = K.wrap.querySelector('[data-kbl]');
+    if (d[2]) {
+      K.wrap.removeAttribute('data-nolink');
+      if (a) {
+        a.href = d[2];
+        a.textContent = 'Open ' + d[2].replace(/^https?:\/\/(www2?\.)?/, '').split('/')[0];
+      }
+    } else K.wrap.setAttribute('data-nolink', '1');
+    K.wrap.setAttribute('data-sel', '1');
+    var kr = k.getBoundingClientRect();
+    K.below = kr.top - K.pop.offsetHeight - 18 < 84;
+    if (K.below) K.pop.setAttribute('data-below', '1');
+    else K.pop.removeAttribute('data-below');
+    this.kbPlace();
+  }
+  /* Keep the card attached to its key while the board moves. */
+  kbPlace() {
+    var K = this.kbd;
+    if (!K || !K.sel) return;
+    var kr = K.sel.getBoundingClientRect(),
+      wr = K.wrap.getBoundingClientRect(),
+      x = kr.left + kr.width / 2 - wr.left;
+    var pw = K.pop.offsetWidth,
+      ph = K.pop.offsetHeight,
+      left = Math.max(0, Math.min(wr.width - pw, x - pw / 2)),
+      top = K.below ? kr.bottom - wr.top + 18 : kr.top - wr.top - ph - 18;
+    K.pop.style.transform = 'translate3d(' + left.toFixed(1) + 'px,' + top.toFixed(1) + 'px,0)';
+    K.pop.style.setProperty('--ax', Math.max(18, Math.min(pw - 18, x - left)).toFixed(1) + 'px');
+  }
+  kbInView() {
+    var K = this.kbd;
+    if (!K) return false;
+    var r = K.stage.getBoundingClientRect(),
+      vh = window.innerHeight || 800;
+    return r.bottom > 140 && r.top < vh - 140;
+  }
+  /* Typing on a real keyboard presses the key in the same place on this one. Letters and numbers work whenever the board is on screen;
+   Tab, Enter, Shift, Caps Lock, Backspace, Space and Ctrl only once the board is in focus, so they keep their normal jobs otherwise. */
+  kbType(e) {
+    var K = this.kbd;
+    if (!K || e.metaKey || (e.altKey && !/^Alt/.test(e.code)) || (e.ctrlKey && e.key !== 'Control')) return false;
+    var k = K.codes[e.code];
+    if (!k || e.code === 'Escape' || !this.kbInView()) return false;
+    var fn = /^(Tab|Enter|CapsLock|Shift|Control|Alt|Space|Backspace|ContextMenu)/.test(e.code);
+    if (fn && !K.cap) return false;
+    e.preventDefault();
+    if (e.repeat) return true;
+    this.kbCap(true);
+    this.snd('keyDown', 0.9, fn ? 0.82 : 1, 0);
+    this.kbDip(k, 70);
+    if (k.hasAttribute('data-kk')) {
+      if (k !== K.sel) this.kbPress(k);
+    } else {
+      this.kbFlash(k);
+      if (e.code === 'Space') k.click();
+    }
+    return true;
+  }
+  kbOutside(e) {
+    var K = this.kbd;
+    if (!K) return;
+    var t = e.target && e.target.closest ? e.target : null;
+    if (K.sel && !(t && t.closest('[data-kk],[data-kbp]'))) this.kbPress(null);
+    if (K.cap && !(t && t.closest('[data-kbw]'))) this.kbCap(false);
+  }
+  /* Function row: show one kind of night in the strip above the board. */
+  kbFilter(kind) {
+    var K = this.kbd;
+    if (!K || !K.fst) return;
+    var n = 0,
+      w = 0,
+      NAMES = {
+        '': 'All nights',
+        net: 'Networking nights',
+        talk: 'Panels and speaker nights',
+        case: 'Case competitions',
+        pitch: 'Launch Your Big Idea',
+        club: 'Clubs fairs',
+      };
+    K.fkeys.forEach(function (f) {
+      if (f.getAttribute('data-fk') === kind) f.setAttribute('data-fon', '1');
+      else f.removeAttribute('data-fon');
+    });
+    K.fst.removeAttribute('data-still');
+    K.fst.style.transform = '';
+    Array.prototype.forEach.call(K.fst.children, function (f) {
+      var on = !kind || f.getAttribute('data-kind') === kind;
+      if (on) {
+        f.removeAttribute('data-off');
+        if (!f.classList.contains('sp-dup')) {
+          n++;
+          w += f.offsetWidth + 14;
+        }
+      } else f.setAttribute('data-off', '1');
+    });
+    if (w < K.fst.parentNode.clientWidth + 40) K.fst.setAttribute('data-still', '1');
+    if (K.fsl) K.fsl.textContent = NAMES[kind] + ' · ' + n + (n === 1 ? ' photo' : ' photos');
+    this.snd('tick');
+  }
+  /* Per frame: the board leans a little toward the pointer and settles after a press; the card follows its key; photo strips drift. */
+  evFx(v, vh, dt) {
+    var sec = this.evSec;
+    if (!sec) return;
+    var self = this,
+      rm = this.isRM(),
+      sr = sec.getBoundingClientRect();
+    var K = this.kbd;
+    if (K && (K.cap || K.sel) && !this.kbInView()) {
+      this.kbCap(false);
+      if (K.sel) this.kbPress(null);
+    }
+    if (sr.bottom < v.top - 200 || sr.top > v.top + vh + 200) return;
+    if (K && !rm) {
+      var b = K.stage.getBoundingClientRect(),
+        px = this.ptr.x,
+        py = this.ptr.y,
+        near = px >= 0 && px > b.left - 160 && px < b.right + 160 && py > b.top - 220 && py < b.bottom + 160;
+      var nx = near ? Math.max(-1, Math.min(1, (px - (b.left + b.width / 2)) / (b.width / 2))) : 0,
+        ny = near ? Math.max(-1, Math.min(1, (py - (b.top + b.height / 2)) / (b.height / 2 + 160))) : 0,
+        ease = 1 - Math.exp(-dt * 7),
+        st = Math.min(dt, 0.033);
+      K.boards.forEach(function (o) {
+        o.rx += (o.rx0 - ny * 1.6 * o.gain - o.rx) * ease;
+        o.rz += (o.rz0 + nx * 2.2 * o.gain - o.rz) * ease;
+        o.dv += (-260 * o.dip - 24 * o.dv) * st;
+        o.dip += o.dv * st;
+        o.el.style.setProperty('--rx', o.rx.toFixed(2) + 'deg');
+        o.el.style.setProperty('--rz', o.rz.toFixed(2) + 'deg');
+        o.el.style.setProperty('--dip', o.dip.toFixed(2) + 'px');
+      });
+      if (K.sel) this.kbPlace();
+    }
+    (this.spTracks || []).forEach(function (t, i) {
+      if ((rm && !t.__curve) || t.hasAttribute('data-still')) return;
+      var tr = t.getBoundingClientRect();
+      if (tr.bottom < v.top - 100 || tr.top > v.top + vh + 100) return;
+      var half = t.scrollWidth / 2,
+        d = +t.getAttribute('data-spt'),
+        sp = +(t.getAttribute('data-spv') || 30);
+      if (half < 50) return;
+      if (!rm && !(t.parentNode.matches && t.parentNode.matches(':hover, :focus-within')))
+        self.spX[i] = ((self.spX[i] || 0) + dt * sp) % half;
+      var tx = d < 0 ? -(self.spX[i] || 0) : (self.spX[i] || 0) - half;
+      t.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
+      if (t.__curve) {
+        var c = self.cmon,
+          kids = t.children;
+        self.curveLayout();
+        if (t.__w !== c.w) {
+          t.__w = c.w;
+          t.__m = Array.prototype.map.call(kids, function (f) {
+            return [f.offsetLeft + f.offsetWidth / 2, f.offsetWidth];
+          });
+        }
+        for (var ci = 0; ci < kids.length; ci++) {
+          var f = kids[ci],
+            fw = t.__m[ci][1],
+            sx = t.__m[ci][0] + tx - c.arc / 2;
+          if (c.flat) {
+            if (f.__c) {
+              f.__c = 0;
+              f.style.transform = '';
+              f.style.clipPath = '';
+              f.removeAttribute('data-out');
+            }
+            continue;
+          }
+          var over = Math.abs(sx) + fw / 2 - (c.arc / 2 - 13);
+          if (over >= fw) {
+            if (f.__c !== 2) {
+              f.__c = 2;
+              f.setAttribute('data-out', '1');
+            }
+            continue;
+          }
+          if (f.__c === 2) f.removeAttribute('data-out');
+          f.__c = 1;
+          var th = sx / c.R,
+            off = (fw * fw) / (8 * c.R) + 2;
+          f.style.transform =
+            'translate3d(' +
+            (c.R * Math.sin(th) - sx - Math.sin(th) * off).toFixed(2) +
+            'px,0,' +
+            (c.R * (c.ct - Math.cos(th)) + Math.cos(th) * off).toFixed(2) +
+            'px) rotateY(' +
+            (-th * 57.2958).toFixed(3) +
+            'deg)';
+          var cp = over > 0 ? (sx > 0 ? 'inset(0 ' + over.toFixed(1) + 'px 0 0)' : 'inset(0 0 0 ' + over.toFixed(1) + 'px)') : '';
+          if (cp !== f.__cp) {
+            f.__cp = cp;
+            f.style.clipPath = cp;
+          }
+        }
+      }
+    });
+  }
   measureKeys() {
     var self = this;
     var pile = this.el.pile;
@@ -1583,6 +2127,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       self = this;
     this.flowFx(v, vh);
     this.cursorFx();
+    this.evFx(v, vh, dt);
     var hero = this.el.hero;
     if (hero) {
       var hr = hero.getBoundingClientRect(),
@@ -1835,7 +2380,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       for (i = 1; i < n; i++) {
         var t = Math.max(0, Math.min(1, (vh * 0.74 - (rt + pg[i].offsetTop - top)) / (vh * 0.46))),
           e = t * t * (3 - 2 * t),
-          k = COL[Math.min(i, COL.length - 1)];
+          k = this.colOf(pg[i]);
         es[i] = e;
         c = [c[0] + (k[0] - c[0]) * e, c[1] + (k[1] - c[1]) * e, c[2] + (k[2] - c[2]) * e];
       }
@@ -2169,6 +2714,9 @@ export default class CtrlBuild extends React.Component<any, any> {
         return { i: i, cls: ['pp-a', 'pp-i', 'pp-s', 'pp-i', 'pp-m'][i] };
       }),
       rootClass: (rm ? 'rm ' : '') + (st.menu ? 'menu-open' : '') + (st.cur && !rm ? ' cur-on' : ''),
+      evSlices: this.evView.slices,
+      evStrips: this.evView.strips,
+      evRows: this.evView.rows,
       notify: /^https?:/.test(this.props.notifyUrl || '')
         ? { href: this.props.notifyUrl, target: '_blank', rel: 'noopener' }
         : {
@@ -3491,6 +4039,121 @@ export default class CtrlBuild extends React.Component<any, any> {
                     </article>
                   </React.Fragment>
                 ))}
+              </div>
+            </div>
+          </section>
+
+          <section id="events" className="sec ev ph-monitor lg-colour mon-curved" aria-labelledby="evH">
+            <div className="wrap">
+              <div className="ev-head">
+                <p className="eye mono" aria-hidden="true">
+                  <kbd>PgUp</kbd>Before CTRL Build
+                </p>
+                <h2 id="evH" className="h2" tabIndex={-1}>
+                  We've filled rooms before.
+                </h2>
+                <p className="lede">
+                  CTRL Build is new. The clubs running it are not. These are the companies that have shown up for RCEO, RCIG and RCVC, and
+                  the nights they came to.
+                </p>
+              </div>
+            </div>
+            <div className="cmon st-v" data-cmon>
+              <div className="cmon-3d">
+                {v.evSlices.map((c, i) => (
+                  <i key={i} className={c} data-cs />
+                ))}
+                <div className="cmon-strips" data-cst>
+                  {v.evStrips.map((row, r) => (
+                    <div className="sp-strip" key={r}>
+                      <div className="sp-track" data-spt={r ? '1' : '-1'} data-spv="22">
+                        {row.concat(row).map((ph, i) => (
+                          <figure
+                            key={i}
+                            className={i < row.length ? 'ph' : 'ph sp-dup'}
+                            style={{ '--ar': ph.ar }}
+                            aria-hidden={i < row.length ? undefined : true}
+                          >
+                            <img src={ph.src} alt={i < row.length ? ph.alt : ''} />
+                            <figcaption className="mono">{ph.tag}</figcaption>
+                          </figure>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <span className="cmon-chin" data-cchin aria-hidden="true">
+                  CTRL BUILD
+                </span>
+              </div>
+            </div>
+            <div className="cstand cst-v" aria-hidden="true">
+              <i className="n" />
+              <i className="a" />
+              <i className="b" />
+            </div>
+            <div className="wrap">
+              <p className="ev-note mono">Press a key to see who it is. Your own keyboard works too.</p>
+            </div>
+            <div className="kb-wrap" data-kbw>
+              <div className="kb-stage" data-kbs>
+                <div className="kbd" data-kb>
+                  {v.evRows.map((row, r) => (
+                    <div className="kb-row" key={r}>
+                      {r === 4 && (
+                        <>
+                          <span className="kk kk-brand" style={{ '--u': 1.5 }} data-code="ControlLeft" aria-hidden="true">
+                            Ctrl
+                          </span>
+                          <span className="kk kk-brand b" style={{ '--u': 1.5 }} data-code="AltLeft" aria-hidden="true">
+                            B
+                          </span>
+                          <button
+                            type="button"
+                            className="kk kk-space"
+                            style={{ '--u': 8.5 }}
+                            data-code="Space"
+                            onClick={v.openSponsor}
+                            data-tip="Sponsor a challenge"
+                          >
+                            Your logo here
+                          </button>
+                        </>
+                      )}
+                      {row.map((k) => (
+                        <button
+                          key={k.i}
+                          type="button"
+                          className={k.cls}
+                          style={{ '--u': k.u }}
+                          data-kk={k.i}
+                          data-code={k.code}
+                          data-tip={k.name}
+                          aria-label={k.name}
+                        >
+                          <img className="kcl" src={k.src} alt="" loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+                <p className="kb-hint mono" data-kbh aria-live="polite">
+                  Hold Esc to leave the keyboard
+                </p>
+              </div>
+              <div className="kb-pop" data-kbp role="dialog" aria-label="Sponsor">
+                <button type="button" className="kb-x" data-kbx aria-label="Close">
+                  Esc
+                </button>
+                <div className="kb-logo">
+                  <img data-kbi alt="" />
+                </div>
+                <p className="kb-club mono" data-kbc />
+                <h3 className="kb-name" data-kbn />
+                <a className="btn kb-link" data-kbl target="_blank" rel="noopener">
+                  Open site
+                </a>
+                <p className="kb-none">No site on file yet.</p>
               </div>
             </div>
           </section>
