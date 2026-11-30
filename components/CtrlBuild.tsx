@@ -515,14 +515,16 @@ export default class CtrlBuild extends React.Component<any, any> {
       py = vh / 2;
     }
     var wide = label.length > 3 ? (label === 'Space' ? 196 : 112) : label.length > 1 ? 84 : 54,
-      cont = now - ty.t < 1100 && ty.px === px && ty.py === py,
+      /* A run of keys lays out in a row only while its first key is still on screen (the pop lasts
+         0.62s) and there is room. After that the next key starts again at the pointer. */
+      cont = now - (ty.t0 || 0) < 600 && ty.px === px && ty.py === py && ty.x + wide <= vw - 12,
       x;
-    if (cont && ty.x + wide <= vw - 12) x = ty.x + wide / 2;
+    if (cont) x = ty.x + wide / 2;
     else {
-      ty.row = cont ? (ty.row || 0) + 1 : 0;
+      ty.t0 = now;
       x = px;
     }
-    var y = Math.min(vh - 44, py + (ty.row || 0) * 70);
+    var y = Math.min(vh - 44, py);
     x = Math.max(wide / 2 + 8, Math.min(vw - wide / 2 - 8, x));
     ty.x = x + wide / 2 + 8;
     ty.px = px;
