@@ -98,6 +98,16 @@ body{margin:0;background:#EEF3F8}
 .nl:hover{background:var(--ink);color:var(--gr)}
 .mtog{min-height:44px;padding:0 12px;border:2px solid var(--ink);background:transparent;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:14px;cursor:pointer}
 .mtog[aria-pressed="true"]{background:var(--ink);color:var(--gr)}
+.snd{display:inline-flex;align-items:center;gap:8px;min-height:36px;margin:0 8px 0 6px;padding:0 10px;border:2px solid var(--ink);background:transparent;font-size:14px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap}
+.snd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--soft);box-shadow:0 0 0 2px var(--ink)}
+.snd[aria-pressed="true"]::before{background:var(--acc)}
+.snd:hover{background:var(--ink);color:var(--gr)}
+.snd:hover::before{box-shadow:0 0 0 2px var(--gr)}
+.mpanel .snd{min-height:46px;margin:0;padding:0 14px}
+@media (max-width:1180px){.nav-links .snd{min-width:40px;justify-content:center;padding:0 8px;margin:0 6px 0 2px}.nav-links .snd span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.nav-links .nl{padding:0 9px}}
+@media (min-width:901px) and (max-width:1000px){.nav-in{gap:10px}.nav-links{gap:2px}.nav-links .nl{padding:0 6px}.nav-links .snd{min-width:34px;min-height:34px;padding:0;margin:0 4px 0 0}}
+.nl,.nav .btn,.brand-word{white-space:nowrap}
+#prizes{overflow-x:clip}
 .nav .btn{min-height:46px;padding:0 18px;font-size:16px;margin-bottom:4px;box-shadow:0 4px 0 var(--acc)}
 .nav .btn:hover{box-shadow:0 2px 0 var(--acc);transform:translateY(2px)}
 .menu-btn{display:none}

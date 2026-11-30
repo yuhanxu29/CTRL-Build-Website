@@ -7,6 +7,7 @@
  * requestAnimationFrame loop, so it is deliberately not type-checked.
  */
 import React from 'react';
+import { Sfx } from './sound';
 
 export default class CtrlBuild extends React.Component<any, any> {
   static defaultProps = { motion: 'full', stage: 'people' };
@@ -15,6 +16,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     super(props);
     this.state = Object.assign({}, this.state || {}, {
       calm: false,
+      sound: true,
       sysRM: false,
       menu: false,
       live: false,
@@ -154,7 +156,7 @@ export default class CtrlBuild extends React.Component<any, any> {
         'when',
         'Basics',
         'When and where is it?',
-        'In Toronto, in March 2027, from 10:00 to 20:00. We will share the exact date and room when applications open.',
+        'In Toronto, in February 2027, from 10:00 to 20:00. We will share the exact date and room when applications open.',
       ],
       [
         'who',
@@ -252,11 +254,11 @@ export default class CtrlBuild extends React.Component<any, any> {
     ];
     this.prevX = [];
     this.prizeDefs = [
-      ['2nd', 'Second place', 'h2', 0.15, 'Also February. Sorry.'],
-      ['1st', 'First place', 'h1', 0.32, 'February. Worth the wait, promise.'],
-      ['3rd', 'Third place', 'h3', 0, 'Yep, February too.'],
-      ['Sponsor pick', 'Best sponsor solution', 'w', 0, 'For the team that cracks a partner brief. Details in February.'],
-      ['Room vote', "People's choice", 'w', 0, 'Voted by the room on the day. Details in February.'],
+      ['2nd', 'Second place', 'h2', 0.15, 'Also January. Sorry.'],
+      ['1st', 'First place', 'h1', 0.32, 'January. Worth the wait, promise.'],
+      ['3rd', 'Third place', 'h3', 0, 'Yep, January too.'],
+      ['Sponsor pick', 'Best sponsor solution', 'w', 0, 'For the team that cracks a partner brief. Details in January.'],
+      ['Room vote', "People's choice", 'w', 0, 'Voted by the room on the day. Details in January.'],
     ];
     this.cats = ['All', 'Basics', 'Applying', 'The day', 'Sponsors'];
     this.manualP = 0.6;
@@ -271,11 +273,45 @@ export default class CtrlBuild extends React.Component<any, any> {
     this.onTap = function (e) {
       self.tap(e);
     };
+    this.sfx = null;
+    this.ptr = { x: -1, y: -1 };
+    this.typed = { x: 0, y: 0, px: -1, py: -1, t: 0, n: 0 };
+    this.pileHot = 0;
+    this.hitV = 0;
     this.onKey = function (e) {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B')) {
+      if (self.sfx) self.sfx.unlock();
+      var combo = (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B');
+      if (combo) {
         e.preventDefault();
+        if (!e.repeat) {
+          self.keyStamp(e);
+          self.snd('keyDown', 1, 0.78);
+        }
         self.ctrlB();
+        return;
       }
+      if (e.repeat || self.inField(e.target)) return;
+      /* A shortcut that belongs to the browser (copy, reload, new tab): stay out of its way. */
+      if ((e.ctrlKey || e.metaKey) && e.key !== 'Control' && e.key !== 'Meta') return;
+      if (!self.keyLabel(e)) return;
+      self.keyStamp(e);
+      self.snd('keyDown', 0.9, self.keyPitch(e));
+    };
+    this.onKeyUp = function (e) {
+      if (self.inField(e.target)) return;
+      if (!self.keyLabel(e)) return;
+      self.snd('keyUp', 0.9, self.keyPitch(e));
+    };
+    this.onTapUp = function () {
+      if (!self.tapDown) return;
+      self.snd('keyUp', self.tapDown);
+      self.tapDown = 0;
+    };
+    this.toggleSound = function () {
+      var on = !self.state.sound;
+      if (self.sfx) self.sfx.setOn(on);
+      self.setState({ sound: on });
+      if (on) self.snd('keyDown', 0.8);
     };
     this.pressGhosts = function () {
       if (self.isRM()) return;
@@ -376,12 +412,112 @@ export default class CtrlBuild extends React.Component<any, any> {
     var v = this.stageMode();
     return v === 'plain' ? '' : 'has-people';
   }
+  snd(name, a, b, gap) {
+    if (this.sfx) this.sfx.play(name, a, b, gap);
+  }
+  /* True when the key press belongs to something the visitor is typing into. */
+  inField(t) {
+    if (!t || !t.closest) return false;
+    if (t.isContentEditable) return true;
+    return !!t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+  }
+  /* What to print on the keycap for a key press. Empty for keys with no sensible cap. */
+  keyLabel(e) {
+    var k = e.key,
+      NAMES = {
+        ' ': 'Space',
+        Control: 'Ctrl',
+        Escape: 'Esc',
+        Backspace: 'Back',
+        Delete: 'Del',
+        CapsLock: 'Caps',
+        ArrowUp: '\u2191',
+        ArrowDown: '\u2193',
+        ArrowLeft: '\u2190',
+        ArrowRight: '\u2192',
+        PageUp: 'PgUp',
+        PageDown: 'PgDn',
+        Insert: 'Ins',
+        ContextMenu: 'Menu',
+        AltGraph: 'AltGr',
+      };
+    if (!k || k === 'Unidentified' || k === 'Dead' || k === 'Process') return '';
+    if (k === 'Meta' || k === 'OS') return /Mac|iPhone|iPad/.test(navigator.platform || '') ? 'Cmd' : 'Win';
+    if (NAMES[k]) return NAMES[k];
+    if (k.length === 1) return k.toUpperCase();
+    return k.length <= 6 ? k : '';
+  }
+  /* Wide keys sound lower, the way a spacebar does. */
+  keyPitch(e) {
+    var k = e.key;
+    if (k === ' ') return 0.72;
+    if (k === 'Enter' || k === 'Shift' || k === 'Backspace' || k === 'Tab' || k === 'CapsLock') return 0.84;
+    if (k === 'Control' || k === 'Alt' || k === 'Meta') return 0.9;
+    return 1;
+  }
+  /* Puts the pressed key at the pointer. Typing a run of keys lays them out in a row. */
+  keyStamp(e) {
+    var label = this.keyLabel(e),
+      root = this.el.root;
+    if (!label || !root || this.isRM()) return;
+    var pool = root.querySelectorAll('[data-kstamp]');
+    if (!pool.length) return;
+    var vw = document.documentElement.clientWidth,
+      vh = window.innerHeight,
+      ty = this.typed,
+      now = performance.now(),
+      px = this.ptr.x,
+      py = this.ptr.y;
+    if (px < 0 || px > vw || py < 0 || py > vh) {
+      px = vw / 2;
+      py = vh / 2;
+    }
+    var wide = label.length > 3 ? (label === 'Space' ? 196 : 112) : label.length > 1 ? 84 : 54,
+      cont = now - ty.t < 1100 && ty.px === px && ty.py === py,
+      x;
+    if (cont && ty.x + wide <= vw - 12) x = ty.x + wide / 2;
+    else {
+      ty.row = cont ? (ty.row || 0) + 1 : 0;
+      x = px;
+    }
+    var y = Math.min(vh - 44, py + (ty.row || 0) * 70);
+    x = Math.max(wide / 2 + 8, Math.min(vw - wide / 2 - 8, x));
+    ty.x = x + wide / 2 + 8;
+    ty.px = px;
+    ty.py = py;
+    ty.t = now;
+    var el = pool[ty.n % pool.length];
+    ty.n++;
+    var rr = root.getBoundingClientRect(),
+      under = document.elementFromPoint(x, Math.max(0, Math.min(vh - 1, y)));
+    el.className = 'stamp' + (wide === 84 ? ' w2' : wide === 112 ? ' w3' : wide === 196 ? ' w5' : '');
+    el.firstChild.textContent = label;
+    void el.offsetWidth;
+    el.style.left = x - rr.left + 'px';
+    el.style.top = y - rr.top + 'px';
+    el.classList.toggle('on-dark', !!(under && under.closest && under.closest('.dk, .cta, .foot')));
+    el.classList.add('go');
+  }
   tap(e) {
-    if (this.isRM()) return;
+    if (this.sfx) this.sfx.unlock();
     var root = this.el.root,
       t = e.target;
     if (!root || !t || !t.closest) return;
-    if (t.closest('.pk, .pile, .card, input, label, .stage')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (t.closest('.pk')) {
+      this.pileHot = performance.now();
+      this.snd('tick', 0.8);
+      return;
+    }
+    if (t.closest('.pile, .card, input, label, .stage')) return;
+    var tsr0 = t.closest('.ts-row');
+    this.tapDown = 0;
+    if (tsr0) this.snd('tick', 1);
+    else if (!t.closest('.snd')) {
+      this.tapDown = t.closest('a, button') ? 0.55 : 0.9;
+      this.snd('keyDown', this.tapDown, t.closest('a, button') ? 1.08 : 1);
+    }
+    if (this.isRM()) return;
     var fkh = t.closest('.fk');
     if (fkh && !fkh.classList.contains('gap')) {
       fkh.classList.add('hit');
@@ -482,6 +618,10 @@ export default class CtrlBuild extends React.Component<any, any> {
     window.addEventListener('pointercancel', this.onWinUp);
     window.addEventListener('resize', this.onResize);
     window.addEventListener('keydown', this.onKey);
+    window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('pointerup', this.onTapUp);
+    this.sfx = new Sfx();
+    if (!this.sfx.on) this.setState({ sound: false });
     this.collect();
     this.setupDeal();
     this.applyShow(this.manualP);
@@ -518,6 +658,10 @@ export default class CtrlBuild extends React.Component<any, any> {
     window.removeEventListener('pointercancel', this.onWinUp);
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('keydown', this.onKey);
+    window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('pointerup', this.onTapUp);
+    if (this.sfx) this.sfx.close();
+    this.sfx = null;
   }
 
   collect() {
@@ -717,7 +861,10 @@ export default class CtrlBuild extends React.Component<any, any> {
       b.y += b.vy * dt;
       if (b.y + b.h > H) {
         b.y = H - b.h;
-        if (b.vy > 0) b.vy = b.vy > 90 ? -b.vy * e : 0;
+        if (b.vy > 0) {
+          if (b.vy > this.hitV) this.hitV = b.vy;
+          b.vy = b.vy > 90 ? -b.vy * e : 0;
+        }
         b.ground = true;
       }
       if (b.y < -700) {
@@ -752,6 +899,7 @@ export default class CtrlBuild extends React.Component<any, any> {
             C.x += (dx * ox * ic) / sum;
             var rv = (C.vx - A.vx) * dx;
             if (rv < 0) {
+              if (-rv > this.hitV) this.hitV = -rv;
               var jx = (-(1 + e) * rv) / sum;
               A.vx -= jx * ia * dx;
               C.vx += jx * ic * dx;
@@ -762,6 +910,7 @@ export default class CtrlBuild extends React.Component<any, any> {
             C.y += (dy * oy * ic) / sum;
             var rvy = (C.vy - A.vy) * dy;
             if (rvy < 0) {
+              if (-rvy > this.hitV) this.hitV = -rvy;
               var jy = (-(1 + e) * rvy) / sum;
               A.vy -= jy * ia * dy;
               C.vy += jy * ic * dy;
@@ -789,6 +938,10 @@ export default class CtrlBuild extends React.Component<any, any> {
       k.a += (target - k.a) * Math.min(1, dt * (k.ground ? 12 : 4));
       if (k.cool > 0) k.cool -= dt;
     }
+    /* The hardest knock of this step makes a sound, but only while the visitor is playing
+       with the pile: keys settling on their own stay silent. */
+    if (this.hitV > 520 && performance.now() - this.pileHot < 3500) this.snd('clack', (this.hitV - 520) / 1900, undefined, 70);
+    this.hitV = 0;
   }
   onKeyPointerDown(i, e) {
     if (this.isRM() || !this.state.live) return;
@@ -822,6 +975,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     var b = this.bodies[i];
     if (!b) return;
     if (e.detail === 0 || this.lastMoved < 6) {
+      this.pileHot = performance.now();
       b.vy = -950 - Math.random() * 300;
       b.vx = (Math.random() - 0.5) * 700;
     }
@@ -838,6 +992,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     p.y = e.clientY;
     p.t = now;
     if (dt > 0.1 || Math.abs(vx) + Math.abs(vy) < 500) return;
+    this.pileHot = now;
     var pr = this.el.pile.getBoundingClientRect(),
       px = e.clientX - pr.left,
       py = e.clientY - pr.top;
@@ -849,6 +1004,8 @@ export default class CtrlBuild extends React.Component<any, any> {
     });
   }
   winMove(e) {
+    this.ptr.x = e.clientX;
+    this.ptr.y = e.clientY;
     var d = this.drag;
     if (d && e.pointerId === d.id) {
       var pr = this.el.pile.getBoundingClientRect(),
@@ -890,6 +1047,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       b.vx = Math.max(-2600, Math.min(2600, d.vx));
       b.vy = Math.max(-2600, Math.min(2600, d.vy));
       this.lastMoved = d.moved;
+      this.pileHot = performance.now();
       if (this.keyEls[d.i]) this.keyEls[d.i].classList.remove('is-grab');
       this.drag = null;
     }
@@ -938,7 +1096,8 @@ export default class CtrlBuild extends React.Component<any, any> {
     this.dealIO.observe(wrap);
   }
   deal(cards) {
-    var rm = this.isRM(),
+    var self = this,
+      rm = this.isRM(),
       o = cards[0].getBoundingClientRect(),
       n = cards.length,
       ROT = [-4, 5, -6, 3];
@@ -975,6 +1134,12 @@ export default class CtrlBuild extends React.Component<any, any> {
         ],
         { duration: 520, delay: 320 + (n - 1 - i) * 150, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' },
       );
+      setTimeout(
+        function () {
+          self.snd('flick', undefined, undefined, 0);
+        },
+        330 + (n - 1 - i) * 150,
+      );
     });
   }
   claimCard(i) {
@@ -996,6 +1161,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       dy = b.top + b.height / 2 - (a.top + a.height / 2);
     var end = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) rotate(7deg) scale(0.42)';
     this.flying = true;
+    this.snd('whoosh');
     card.classList.add('is-fly');
     var an = card.animate(
       [
@@ -1026,6 +1192,7 @@ export default class CtrlBuild extends React.Component<any, any> {
   }
   deskThunk() {
     var d = this.el.desk;
+    this.snd('thunk');
     if (!d || this.isRM()) return;
     d.classList.remove('thunk');
     void d.offsetWidth;
@@ -1791,6 +1958,9 @@ export default class CtrlBuild extends React.Component<any, any> {
       pressHome: this.pressHome,
       toTop: this.toTop,
       toggleMotion: this.toggleMotion,
+      toggleSound: this.toggleSound,
+      soundOn: st.sound ? 'true' : 'false',
+      soundLabel: st.sound ? 'Sound on' : 'Sound off',
       toggleMenu: this.toggleMenu,
       closeMenu: this.closeMenu,
       onScrub: this.onScrub,
@@ -1834,7 +2004,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       podium: prizes.slice(0, 3),
       specials: prizes.slice(3),
       prizeMsg:
-        st.prize >= 0 ? this.prizeDefs[st.prize][1] + ': ' + this.prizeDefs[st.prize][4] : 'All five prizes are locked until February.',
+        st.prize >= 0 ? this.prizeDefs[st.prize][1] + ': ' + this.prizeDefs[st.prize][4] : 'All five prizes are locked until January.',
       tiers: tiers,
       tierName: T[0],
       tierPrice: T[1],
@@ -1993,6 +2163,36 @@ export default class CtrlBuild extends React.Component<any, any> {
           <span className="stamp w2" data-stamp="7">
             <span>Alt</span>
           </span>
+          <span className="stamp" data-kstamp="0">
+            <span></span>
+          </span>
+          <span className="stamp" data-kstamp="1">
+            <span></span>
+          </span>
+          <span className="stamp" data-kstamp="2">
+            <span></span>
+          </span>
+          <span className="stamp" data-kstamp="3">
+            <span></span>
+          </span>
+          <span className="stamp" data-kstamp="4">
+            <span></span>
+          </span>
+          <span className="stamp" data-kstamp="5">
+            <span></span>
+          </span>
+          <span className="stamp" data-kstamp="6">
+            <span></span>
+          </span>
+          <span className="stamp" data-kstamp="7">
+            <span></span>
+          </span>
+          <span className="stamp" data-kstamp="8">
+            <span></span>
+          </span>
+          <span className="stamp" data-kstamp="9">
+            <span></span>
+          </span>
         </div>
         <a className="skip" href="#what">
           Skip to what it is
@@ -2031,6 +2231,16 @@ export default class CtrlBuild extends React.Component<any, any> {
               <a className="nl" href="#faq">
                 FAQ
               </a>
+              <button
+                type="button"
+                className="snd mono"
+                aria-pressed={v.soundOn}
+                aria-label="Sound effects"
+                title={v.soundLabel}
+                onClick={v.toggleSound}
+              >
+                <span>{v.soundLabel}</span>
+              </button>
               <a className="btn btn-ink" href="#notify">
                 Get notified
               </a>
@@ -2059,6 +2269,9 @@ export default class CtrlBuild extends React.Component<any, any> {
               <a className="btn btn-ink" href="#notify" onClick={v.closeMenu}>
                 Get notified
               </a>
+              <button type="button" className="snd mono" aria-pressed={v.soundOn} aria-label="Sound effects" onClick={v.toggleSound}>
+                <span>{v.soundLabel}</span>
+              </button>
             </div>
           </div>
         </header>
@@ -2169,7 +2382,7 @@ export default class CtrlBuild extends React.Component<any, any> {
               <p className="strip-g">
                 <span>Toronto</span>
                 <i></i>
-                <span>March 2027</span>
+                <span>February 2027</span>
                 <i></i>
                 <span>10:00 to 20:00</span>
                 <i></i>
@@ -2189,7 +2402,7 @@ export default class CtrlBuild extends React.Component<any, any> {
               <p className="strip-g" aria-hidden="true">
                 <span>Toronto</span>
                 <i></i>
-                <span>March 2027</span>
+                <span>February 2027</span>
                 <i></i>
                 <span>10:00 to 20:00</span>
                 <i></i>
@@ -2381,7 +2594,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                   <p className="clock" aria-hidden="true">
                     <span ref={v.setClock}></span>
                   </p>
-                  <ol className="sched" aria-label="Schedule, Saturday in March 2027">
+                  <ol className="sched" aria-label="Schedule, Saturday in February 2027">
                     {v.sched.map((s: any, sIdx: number) => (
                       <React.Fragment key={sIdx}>
                         <li className="sched-row">
@@ -2506,7 +2719,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                           <div className="p1">1st</div>
                           <div className="p3">3rd</div>
                         </div>
-                        <p className="s-small">Prizes announced in February.</p>
+                        <p className="s-small">Prizes announced in January.</p>
                       </div>
                       {v.showPeople && (
                         <>
@@ -2616,7 +2829,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                   the line.
                 </h2>
                 <p className="lede">
-                  Five prizes. The numbers are on the term sheet, we just blacked them out until February. Hover a line if you think you're
+                  Five prizes. The numbers are on the term sheet, we just blacked them out until January. Hover a line if you think you're
                   sly.
                 </p>
               </div>
@@ -2627,7 +2840,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                   <span>Draft v0.3</span>
                 </div>
                 <table className="ts-table">
-                  <caption className="vh">Prizes. All five are announced in February.</caption>
+                  <caption className="vh">Prizes. All five are announced in January.</caption>
                   <thead>
                     <tr>
                       <th scope="col">Prize</th>
@@ -2639,9 +2852,9 @@ export default class CtrlBuild extends React.Component<any, any> {
                       <th scope="row">First place</th>
                       <td>
                         <span className="rd">
-                          <span className="rd-under mono">Not until February</span>
+                          <span className="rd-under mono">Not until January</span>
                           <span className="rd-bar"></span>
-                          <span className="vh">To be announced in February</span>
+                          <span className="vh">To be announced in January</span>
                         </span>
                       </td>
                     </tr>
@@ -2649,9 +2862,9 @@ export default class CtrlBuild extends React.Component<any, any> {
                       <th scope="row">Second place</th>
                       <td>
                         <span className="rd">
-                          <span className="rd-under mono">Not until February</span>
+                          <span className="rd-under mono">Not until January</span>
                           <span className="rd-bar"></span>
-                          <span className="vh">To be announced in February</span>
+                          <span className="vh">To be announced in January</span>
                         </span>
                       </td>
                     </tr>
@@ -2659,9 +2872,9 @@ export default class CtrlBuild extends React.Component<any, any> {
                       <th scope="row">Third place</th>
                       <td>
                         <span className="rd">
-                          <span className="rd-under mono">Not until February</span>
+                          <span className="rd-under mono">Not until January</span>
                           <span className="rd-bar"></span>
-                          <span className="vh">To be announced in February</span>
+                          <span className="vh">To be announced in January</span>
                         </span>
                       </td>
                     </tr>
@@ -2669,9 +2882,9 @@ export default class CtrlBuild extends React.Component<any, any> {
                       <th scope="row">Best sponsor solution</th>
                       <td>
                         <span className="rd">
-                          <span className="rd-under mono">Not until February</span>
+                          <span className="rd-under mono">Not until January</span>
                           <span className="rd-bar"></span>
-                          <span className="vh">To be announced in February</span>
+                          <span className="vh">To be announced in January</span>
                         </span>
                       </td>
                     </tr>
@@ -2679,9 +2892,9 @@ export default class CtrlBuild extends React.Component<any, any> {
                       <th scope="row">People's choice</th>
                       <td>
                         <span className="rd">
-                          <span className="rd-under mono">Not until February</span>
+                          <span className="rd-under mono">Not until January</span>
                           <span className="rd-bar"></span>
-                          <span className="vh">To be announced in February</span>
+                          <span className="vh">To be announced in January</span>
                         </span>
                       </td>
                     </tr>
@@ -2689,7 +2902,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                 </table>
                 <div className="ts-foot">
                   <span className="mono">Disclosure date</span>
-                  <b>February 2027</b>
+                  <b>January 2027</b>
                 </div>
                 <div className="ts-sign">
                   <span className="mono">Signed</span>
@@ -2741,7 +2954,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                 <aside className="memo-wrap" aria-label="Your sponsorship receipt">
                   <div className={`rcpt ${v.memoClass}`} aria-live="polite">
                     <p className="rc-c rc-h">CTRL BUILD 2027</p>
-                    <p className="rc-c rc-m">Toronto · March 2027</p>
+                    <p className="rc-c rc-m">Toronto · February 2027</p>
                     <div className="rc-line">
                       <span>{v.tierName} sponsorship</span>
                       <span>{v.tierPrice}</span>
@@ -3030,7 +3243,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                   </span>
                 </span>
               </button>
-              <span className="mono ft-meta">Toronto · March 2027 · 10:00 to 20:00 · Free</span>
+              <span className="mono ft-meta">Toronto · February 2027 · 10:00 to 20:00 · Free</span>
               <span className="mono ft-meta">Ctrl + B anywhere. You know you want to.</span>
               <button type="button" className="home-key" onClick={v.toTop}>
                 <span className="mono">Home</span>

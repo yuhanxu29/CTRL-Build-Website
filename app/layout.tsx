@@ -3,7 +3,7 @@ import './globals.css';
 
 const SITE = 'https://ctrlbuild.vercel.app';
 const DESCRIPTION =
-  'CTRL Build is a one-day commerce hackathon in Toronto, hosted by RCEO, RCIG and RCVC at Rotman Commerce. March 2027, 10:00 to 20:00. No code required.';
+  'CTRL Build is a one-day commerce hackathon in Toronto, hosted by RCEO, RCIG and RCVC at Rotman Commerce. February 2027, 10:00 to 20:00. No code required.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: SITE,
     title: 'CTRL Build: Build boldly',
-    description: 'A one-day commerce hackathon in Toronto. March 2027, 10:00 to 20:00. No code required.',
+    description: 'A one-day commerce hackathon in Toronto. February 2027, 10:00 to 20:00. No code required.',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'CTRL Build. Build it. Pitch it.' }],
   },
   twitter: { card: 'summary_large_image', images: ['/og-image.png'] },

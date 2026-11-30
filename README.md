@@ -2,7 +2,7 @@
 
 Live at https://ctrlbuild.vercel.app
 
-Site for CTRL Build, the one-day commerce hackathon hosted by RCEO, RCIG and RCVC at Rotman Commerce (Toronto, March 2027).
+Site for CTRL Build, the one-day commerce hackathon hosted by RCEO, RCIG and RCVC at Rotman Commerce (Toronto, February 2027).
 
 Built with Next.js (App Router), React and TypeScript. Tailwind CSS is installed for new work.
 
@@ -10,6 +10,7 @@ Built with Next.js (App Router), React and TypeScript. Tailwind CSS is installed
 - `app/layout.tsx` - title, description, link-preview tags, fonts
 - `app/globals.css` - all styles for the page (colour tokens on `.cb` near the top), plus the Tailwind theme
 - `components/CtrlBuild.tsx` - the whole page: content, state and the scroll-driven effects
+- `components/sound.ts` - the sound effects, synthesised in the browser (no audio files)
 - `public/` - club logos, favicon, link-preview image
 
 ## Run it locally
@@ -30,6 +31,8 @@ This repo is connected to the Vercel project `ctrl-build`. Every push to `main` 
 - One continuous backdrop: its colour changes with scroll and the sections fade into each other. Outlined keycaps drift behind everything.
 - Ctrl+B (or the big logo) steps to the next section; from the very bottom it returns to the top. The logo in the menu bar always goes to the top.
 - Visitors with "reduce motion" turned on get a static page with normal coloured sections.
+- Any key pressed while no text box is focused pops up as a keycap at the pointer. Typing a run of keys lays them out in a row.
+- Sound is on by default and quiet: a low key press on clicks and key presses, a soft knock when hero keys collide, and small sounds for the challenge cards. The "Sound on" button in the menu bar turns it off and the choice is remembered.
 
 ## Notes on the code
 
@@ -39,5 +42,6 @@ This repo is connected to the Vercel project `ctrl-build`. Every push to `main` 
 ## Before launch
 
 - "Get notified" and "Send us this receipt" open the visitor's email app. There is no sign-up form or mailing list behind them yet.
+- The date reads February 2027 and the prizes say they are announced in January. Change both in `components/CtrlBuild.tsx` if the event moves to March.
 - Replace placeholders: the Instagram post tiles, the RCIG and RCVC Instagram handles and the RCVC link (`app/page.tsx`), sample briefs, prize amounts.
 - If the site moves to a paid domain, update `SITE` in `app/layout.tsx`.
