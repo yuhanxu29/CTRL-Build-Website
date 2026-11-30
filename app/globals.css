@@ -965,5 +965,17 @@ kbd{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9em;border:
 .cb .kb-hint{bottom:18px}
 .cmon{perspective:none;height:auto;width:calc(100vw - 2*var(--pad));border:10px solid var(--ink);box-sizing:border-box;background:#081A30}.cmon-3d{position:static}.cs,.cmon-chin,.cmon-glow,.cstand,.kb-desk{display:none}.cmon-strips{position:static;width:auto!important;margin:14px 0!important;overflow:hidden;gap:10px}.cmon .sp-strip{overflow:hidden}.cmon .ph{height:96px!important}
 }
-/* tracks continue the challenges section */
-.sec.sec-join{padding-top:0}
+/* challenges and tracks as one console: terminal + this track's brief, track keys under them, the team's desk alongside */
+.ct{display:grid;grid-template-columns:minmax(0,1fr) 292px 300px;grid-template-areas:"mon brief desk" "keys keys desk";gap:22px 24px;align-items:stretch}
+.ct .mon{grid-area:mon;margin-bottom:10px;min-height:260px}
+.ct-brief{grid-area:brief;display:flex}
+.ct .kbd{grid-area:keys}
+.ct .desk{grid-area:desk}
+.cb .ct-card{flex:1;min-height:0;margin:0 0 8px;rotate:none;translate:none}
+.cb .ct-card:hover,.cb .ct-card:focus-within{rotate:none;translate:none}
+.ct-card .grip{display:inline}
+.ct-card .card-foot{justify-content:space-between}
+.ct .mon-l1{font-size:clamp(1.25rem,.9rem + 1.2vw,2.1rem)}
+#tracks{position:absolute}
+@media (max-width:1180px){.ct{grid-template-columns:minmax(0,1fr) 280px;grid-template-areas:"mon brief" "keys keys" "desk desk"}}
+@media (max-width:900px){.ct{grid-template-columns:minmax(0,1fr);grid-template-areas:"mon" "keys" "brief" "desk";gap:18px}.ct .mon{min-height:200px;margin-bottom:0}.ct-card .grip{display:none}}

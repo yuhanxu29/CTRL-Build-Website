@@ -111,9 +111,10 @@ export default class CtrlBuild extends React.Component<any, any> {
       };
     });
     this.briefs = [
+      { sector: 'Consumer', title: 'Price a subscription students will actually keep' },
+      { sector: 'Work', title: 'Get a new hire useful in their first week' },
       { sector: 'Fintech', title: 'Cut sign-up drop-off for first-time investors' },
       { sector: 'Health', title: 'Turn clinic wait times into a better patient experience' },
-      { sector: 'Consumer', title: 'Price a subscription students will actually keep' },
     ];
     this.cardEls = [];
     this.cardRefs = this.briefs.map(function (_, i) {
@@ -1849,6 +1850,7 @@ export default class CtrlBuild extends React.Component<any, any> {
   }
   claimCard(i) {
     var self = this;
+    if (this.state.autoT) this.setState({ autoT: false });
     if (this.flying) return;
     if (this.state.claimed === i) {
       this.setState({ claimed: -1 });
@@ -1910,6 +1912,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     if (e.pointerType === 'touch') return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.target && e.target.closest && e.target.closest('button, a')) return;
+    if (this.state.autoT) this.setState({ autoT: false });
     var card = this.cardEls[i];
     if (!card) return;
     this.cardDrag = { i: i, id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0 };
@@ -2815,6 +2818,9 @@ export default class CtrlBuild extends React.Component<any, any> {
           cls: st.claimed === i ? 'is-claimed' : '',
         };
       }),
+      trackBrief: st.track < 4,
+      trackOpen: st.track >= 4,
+      trackI: Math.min(st.track, 3),
       hasClaim: !!claimed,
       noClaim: !claimed,
       claimTitle: claimed ? claimed.title : '',
@@ -3410,53 +3416,85 @@ export default class CtrlBuild extends React.Component<any, any> {
           </section>
 
           <section id="challenges" className="sec" aria-labelledby="chH">
+            <span id="tracks" aria-hidden="true"></span>
             <div className="wrap">
               <div className="board-head">
                 <p className="eye mono" aria-hidden="true">
                   <kbd>02</kbd>Challenges and tracks
                 </p>
                 <h2 id="chH" className="h2">
-                  Real problems.
+                  Pick a lane.
                   <br />
-                  Pick one.
+                  Pick a problem.
                 </h2>
                 <p className="lede">
-                  These are sample briefs, so you can see the flavour. The real ones come from partner companies. Drag a card onto your
-                  team's desk, or hit Claim.
+                  Five tracks, each with a sample brief so you can see the flavour. The real briefs come from partner companies. Press a
+                  track, then claim its brief for your team's desk.
                 </p>
               </div>
-              <div className="board">
-                <div className="cards">
-                  {v.briefs.map((c: any, cIdx: number) => (
-                    <React.Fragment key={cIdx}>
-                      <article className={`card ${c.cls}`} ref={c.ref} onPointerDown={c.down}>
-                        <div>
-                          <p className="tag mono">{c.sector}</p>
-                          <h3>{c.title}</h3>
-                        </div>
-                        <div className="card-foot">
-                          <span className="grip mono" aria-hidden="true">
-                            Drag me
-                          </span>
-                          <button type="button" className="btn-mini" aria-pressed={c.on} onClick={c.claim}>
-                            {c.cta}
-                          </button>
-                        </div>
-                      </article>
+              <div className="ct">
+                <div className="mon" aria-hidden="true">
+                  <div className="mon-top mono">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <span>ctrl-build ~ tracks</span>
+                    <span className="mon-auto">{v.autoLabel}</span>
+                  </div>
+                  <p className="mon-l1 mono">
+                    <span className="mon-p">$ open track</span> <span className="mon-name" ref={v.setMonName}></span>
+                  </p>
+                  <p className="mon-l2">
+                    <span ref={v.setMonDesc}></span>
+                    <span className="mon-cur"></span>
+                  </p>
+                </div>
+                <div className="ct-brief" aria-live="polite">
+                  {v.trackBrief &&
+                    v.briefs.map((c: any, cIdx: number) =>
+                      cIdx === v.trackI ? (
+                        <article key={cIdx} className={`card ct-card ${c.cls}`} ref={c.ref} onPointerDown={c.down}>
+                          <div>
+                            <p className="tag mono">Sample brief · {c.sector}</p>
+                            <h3>{c.title}</h3>
+                          </div>
+                          <div className="card-foot">
+                            <span className="grip mono" aria-hidden="true">
+                              Drag me
+                            </span>
+                            <button type="button" className="btn-mini" aria-pressed={c.on} onClick={c.claim}>
+                              {c.cta}
+                            </button>
+                          </div>
+                        </article>
+                      ) : null,
+                    )}
+                  {v.trackOpen && (
+                    <article className="card ct-card card-open">
+                      <div>
+                        <p className="tag mono">Open slot</p>
+                        <h3>Your company's problem goes here.</h3>
+                      </div>
+                      <div className="card-foot">
+                        <span></span>
+                        <button type="button" className="btn-mini" onClick={v.openSponsor}>
+                          Bring us a brief
+                        </button>
+                      </div>
+                    </article>
+                  )}
+                </div>
+                <div className="kbd" role="group" aria-label="Tracks">
+                  {v.tracks.map((t: any, tIdx: number) => (
+                    <React.Fragment key={tIdx}>
+                      <button type="button" className={`tk ${t.cls}`} aria-pressed={t.on} onClick={t.pick}>
+                        <span className="tk-face">
+                          <b>{t.label}</b>
+                          <span className="mono">{t.key}</span>
+                        </span>
+                      </button>
                     </React.Fragment>
                   ))}
-                  <article className="card card-open">
-                    <div>
-                      <p className="tag mono">Open slot</p>
-                      <h3>Your company's problem goes here.</h3>
-                    </div>
-                    <div className="card-foot">
-                      <span></span>
-                      <button type="button" className="btn-mini" onClick={v.openSponsor}>
-                        Bring us a brief
-                      </button>
-                    </div>
-                  </article>
                 </div>
                 <aside className="desk" ref={v.setDesk} aria-label="Your team's desk">
                   <p className="tag mono">Your team's desk</p>
@@ -3477,52 +3515,6 @@ export default class CtrlBuild extends React.Component<any, any> {
                     )}
                   </div>
                 </aside>
-              </div>
-            </div>
-          </section>
-
-          <section id="tracks" className="sec sec-join" aria-labelledby="trH">
-            <div className="wrap">
-              <div className="board-head">
-                <p className="eye mono" aria-hidden="true">
-                  <kbd>02</kbd>Tracks
-                </p>
-                <h2 id="trH" className="h2">
-                  Pick a lane.
-                  <br />
-                  Or don't.
-                </h2>
-                <p className="lede">
-                  Five tracks. Press one to see what it covers. The open track is the spacebar, because it fits anything.
-                </p>
-              </div>
-              <div className="mon" aria-hidden="true">
-                <div className="mon-top mono">
-                  <i></i>
-                  <i></i>
-                  <i></i>
-                  <span>ctrl-build ~ tracks</span>
-                  <span className="mon-auto">{v.autoLabel}</span>
-                </div>
-                <p className="mon-l1 mono">
-                  <span className="mon-p">$ open track</span> <span className="mon-name" ref={v.setMonName}></span>
-                </p>
-                <p className="mon-l2">
-                  <span ref={v.setMonDesc}></span>
-                  <span className="mon-cur"></span>
-                </p>
-              </div>
-              <div className="kbd" role="group" aria-label="Tracks">
-                {v.tracks.map((t: any, tIdx: number) => (
-                  <React.Fragment key={tIdx}>
-                    <button type="button" className={`tk ${t.cls}`} aria-pressed={t.on} onClick={t.pick}>
-                      <span className="tk-face">
-                        <b>{t.label}</b>
-                        <span className="mono">{t.key}</span>
-                      </span>
-                    </button>
-                  </React.Fragment>
-                ))}
               </div>
               <p className="vh" aria-live="polite">
                 {v.trackName}: {v.trackDesc}
