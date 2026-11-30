@@ -1905,7 +1905,7 @@ export default class CtrlBuild extends React.Component<any, any> {
               href: po.href || ig,
               img: po.img || '',
               alt: po.alt || c[0] + ' Instagram post',
-              label: k === 0 ? 'Pinned post' : 'Latest post',
+              label: k === 0 ? 'Latest post' : 'Recent post',
             };
           }),
           alt: c[0] + ' logo',
@@ -2906,6 +2906,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                             {c.posts.map((po: any, poIdx: number) => (
                               <a className={`post ${po.img ? 'has-img' : ''}`} href={po.href} target="_blank" rel="noopener" key={poIdx}>
                                 {po.img && <img src={po.img} alt={po.alt} loading="lazy" />}
+                                {po.img && <span className="post-go mono">View post</span>}
                                 {!po.img && <span className="post-ph mono">{po.label}</span>}
                                 <span className="vh"> on {c.short} Instagram, opens in a new tab</span>
                               </a>
