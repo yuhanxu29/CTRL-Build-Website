@@ -891,23 +891,23 @@ kbd{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9em;border:
 /* Each key is a fixed hit box with a cap inside it. Only the cap moves, so a key never slides out from under the pointer. */
 .cb .kk{position:relative;flex:0 0 auto;width:calc(var(--u,1)*var(--k) + (var(--u,1) - 1)*var(--g));height:calc(var(--k)*.86);padding:0;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;transform-style:preserve-3d}
 .kk::before{content:"";position:absolute;inset:-10px 0 -9px}
-.kcap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:5px;background:#DFE8F2;box-shadow:0 9px 0 var(--sky);transform:translate3d(0,-9px,14px);transition:transform .09s ease-out,box-shadow .12s ease-out,border-color .12s;pointer-events:none}
-/* the dished top of the cap, inset from its sloped sides */
-.kcap::before{content:"";position:absolute;z-index:-1;inset:2px 4px 6px;border-radius:4px;background:linear-gradient(#fff,#F6F9FC);box-shadow:0 0 0 1px rgba(14,37,64,.16),inset 0 -2px 3px rgba(14,37,64,.05)}
-.kk img{display:block;max-width:calc(100% - 16px);max-height:56%;width:auto;height:auto;margin-top:-4px;pointer-events:none;transition:filter .16s}
-.kk .kcl{position:absolute;left:50%;top:calc(50% - 2px);margin:0;transform:translate(-50%,-50%)}
+.kcap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);background:#fff;box-shadow:0 9px 0 var(--sky);transform:translate3d(0,-9px,14px);transition:transform .09s ease-out,box-shadow .12s ease-out,border-color .12s;pointer-events:none}
+
+
+.kk img{display:block;max-width:calc(100% - 10px);max-height:62%;width:auto;height:auto;pointer-events:none;transition:filter .16s}
+.kk .kcl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .cb .kk:hover .kcap{transform:translate3d(0,-5px,10px);box-shadow:0 5px 0 var(--sky)}
-.cb .kk:active .kcap,.cb .kk[data-on] .kcap{transform:translate3d(0,-1px,3px);border-color:var(--sky);box-shadow:inset 0 0 0 2px var(--sky),0 1px 0 var(--sky),0 0 0 3px var(--sky),0 0 30px 10px rgba(140,203,239,.95),0 0 80px 26px rgba(140,203,239,.45)}
-.kk[data-on] .kcap::before{box-shadow:0 0 0 1px var(--sky),inset 0 0 16px 2px rgba(140,203,239,.8)}
+.cb .kk:active .kcap,.cb .kk[data-on] .kcap{transform:translate3d(0,-1px,3px);border-color:var(--sky);box-shadow:inset 0 0 0 3px var(--sky),inset 0 0 20px 2px rgba(140,203,239,.9),0 1px 0 var(--sky),0 0 0 3px var(--sky),0 0 30px 10px rgba(140,203,239,.95),0 0 80px 26px rgba(140,203,239,.45)}
+
 .kk[data-on] img{filter:saturate(1.4) contrast(1.08)}
 .cb .kk-brand{cursor:default}
-.kk-brand .kcap{background:#1F4A80;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600}
-.kk-brand .kcap::before{background:var(--acc);box-shadow:0 0 0 1px rgba(255,255,255,.18)}
-.kk-brand.b .kcap{background:#6FB4DC;color:var(--ink)}
-.kk-brand.b .kcap::before{background:var(--sky);box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.kk-brand .kcap{background:var(--acc);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600}
 
-.kk-space .kcap{font-weight:800;font-size:17px;letter-spacing:-.01em}
-.kk-space .kcap::before{background:var(--gr)}
+.kk-brand.b .kcap{background:var(--sky);color:var(--ink)}
+
+
+.kk-space .kcap{font-weight:800;font-size:17px;letter-spacing:-.01em;background:var(--gr)}
+
 /* shown while the board is taking the visitor's typing */
 .cb .kb-hint{position:absolute;left:0;right:0;bottom:30px;margin:0;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--ink);opacity:0;transition:opacity .3s;pointer-events:none}
 .kb-wrap[data-cap] .kb-hint{opacity:.38}
