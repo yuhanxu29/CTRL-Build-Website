@@ -901,7 +901,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     this.bd = r.querySelector('.backdrop');
     this.bdk = q('.backdrop i');
     this.sps = q('[data-sp]');
-    this.secEls = ['what', 'challenges', 'schedule', 'tracks', 'prizes', 'sponsors', 'faq', 'clubs'].map(function (id) {
+    this.secEls = ['what', 'challenges', 'prizes', 'schedule', 'sponsors', 'clubs', 'faq'].map(function (id) {
       return r.querySelector('#' + id);
     });
     this.rows = q('.cc-row');
@@ -2913,13 +2913,12 @@ export default class CtrlBuild extends React.Component<any, any> {
       memoClass: st.memoN > 0 && !rm ? (st.memoN % 2 ? 'pa' : 'pb') : '',
       spine: [
         ['what', 'What it is'],
-        ['challenges', 'Challenges'],
-        ['schedule', 'Schedule'],
-        ['tracks', 'Tracks'],
+        ['challenges', 'Challenges and tracks'],
         ['prizes', 'Prizes'],
+        ['schedule', 'Schedule'],
         ['sponsors', 'Sponsors'],
-        ['faq', 'FAQ'],
         ['clubs', 'Organizers'],
+        ['faq', 'FAQ'],
       ].map(function (x, i) {
         return { id: x[0], href: '#' + x[0], label: x[1], n: '0' + (i + 1) };
       }),
@@ -3108,25 +3107,22 @@ export default class CtrlBuild extends React.Component<any, any> {
                 What it is
               </a>
               <a className="nl" href="#challenges">
-                Challenges
-              </a>
-              <a className="nl" href="#schedule">
-                Schedule
-              </a>
-              <a className="nl nl-x" href="#tracks">
-                Tracks
+                Challenges and tracks
               </a>
               <a className="nl nl-x" href="#prizes">
                 Prizes
               </a>
+              <a className="nl" href="#schedule">
+                Schedule
+              </a>
               <a className="nl" href="#sponsors">
                 Sponsors
               </a>
-              <a className="nl" href="#faq">
-                FAQ
-              </a>
               <a className="nl" href="#clubs">
                 Organizers
+              </a>
+              <a className="nl" href="#faq">
+                FAQ
               </a>
               <button
                 type="button"
@@ -3151,25 +3147,22 @@ export default class CtrlBuild extends React.Component<any, any> {
               What it is
             </a>
             <a className="nl" href="#challenges" onClick={v.closeMenu}>
-              Challenges
-            </a>
-            <a className="nl" href="#schedule" onClick={v.closeMenu}>
-              Schedule
-            </a>
-            <a className="nl" href="#tracks" onClick={v.closeMenu}>
-              Tracks
+              Challenges and tracks
             </a>
             <a className="nl" href="#prizes" onClick={v.closeMenu}>
               Prizes
             </a>
+            <a className="nl" href="#schedule" onClick={v.closeMenu}>
+              Schedule
+            </a>
             <a className="nl" href="#sponsors" onClick={v.closeMenu}>
               Sponsors
             </a>
-            <a className="nl" href="#faq" onClick={v.closeMenu}>
-              FAQ
-            </a>
             <a className="nl" href="#clubs" onClick={v.closeMenu}>
               Organizers
+            </a>
+            <a className="nl" href="#faq" onClick={v.closeMenu}>
+              FAQ
             </a>
             <div className="row">
               <a className="btn btn-ink" {...v.notify} onClick={v.closeMenu}>
@@ -3420,7 +3413,7 @@ export default class CtrlBuild extends React.Component<any, any> {
             <div className="wrap">
               <div className="board-head">
                 <p className="eye mono" aria-hidden="true">
-                  <kbd>02</kbd>Challenges
+                  <kbd>02</kbd>Challenges and tracks
                 </p>
                 <h2 id="chH" className="h2">
                   Real problems.
@@ -3488,12 +3481,159 @@ export default class CtrlBuild extends React.Component<any, any> {
             </div>
           </section>
 
+          <section id="tracks" className="sec sec-join" aria-labelledby="trH">
+            <div className="wrap">
+              <div className="board-head">
+                <p className="eye mono" aria-hidden="true">
+                  <kbd>02</kbd>Tracks
+                </p>
+                <h2 id="trH" className="h2">
+                  Pick a lane.
+                  <br />
+                  Or don't.
+                </h2>
+                <p className="lede">
+                  Five tracks. Press one to see what it covers. The open track is the spacebar, because it fits anything.
+                </p>
+              </div>
+              <div className="mon" aria-hidden="true">
+                <div className="mon-top mono">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <span>ctrl-build ~ tracks</span>
+                  <span className="mon-auto">{v.autoLabel}</span>
+                </div>
+                <p className="mon-l1 mono">
+                  <span className="mon-p">$ open track</span> <span className="mon-name" ref={v.setMonName}></span>
+                </p>
+                <p className="mon-l2">
+                  <span ref={v.setMonDesc}></span>
+                  <span className="mon-cur"></span>
+                </p>
+              </div>
+              <div className="kbd" role="group" aria-label="Tracks">
+                {v.tracks.map((t: any, tIdx: number) => (
+                  <React.Fragment key={tIdx}>
+                    <button type="button" className={`tk ${t.cls}`} aria-pressed={t.on} onClick={t.pick}>
+                      <span className="tk-face">
+                        <b>{t.label}</b>
+                        <span className="mono">{t.key}</span>
+                      </span>
+                    </button>
+                  </React.Fragment>
+                ))}
+              </div>
+              <p className="vh" aria-live="polite">
+                {v.trackName}: {v.trackDesc}
+              </p>
+            </div>
+          </section>
+
+          <section id="prizes" className="sec skyband" aria-labelledby="prH">
+            <div className="wrap">
+              <div className="board-head">
+                <p className="eye mono" aria-hidden="true">
+                  <kbd>03</kbd>Prizes
+                </p>
+                <h2 id="prH" className="h2">
+                  What's on
+                  <br />
+                  the line.
+                </h2>
+                <p className="lede">
+                  Five prizes. The numbers are on the term sheet, we just blacked them out until January. Hover a line if you think you're
+                  sly.
+                </p>
+              </div>
+              <div className="ts" ref={v.setTs}>
+                <div className="ts-top mono">
+                  <span>Term sheet</span>
+                  <span>CTRL Build 2027</span>
+                  <span>Draft v0.3</span>
+                </div>
+                <table className="ts-table">
+                  <caption className="vh">Prizes. All five are announced in January.</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Prize</th>
+                      <th scope="col">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="ts-row" data-tr="0" style={{ '--w': '72%' } as React.CSSProperties}>
+                      <th scope="row">First place</th>
+                      <td>
+                        <span className="rd">
+                          <span className="rd-under mono">Not until January</span>
+                          <span className="rd-bar"></span>
+                          <span className="vh">To be announced in January</span>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr className="ts-row" data-tr="1" style={{ '--w': '54%' } as React.CSSProperties}>
+                      <th scope="row">Second place</th>
+                      <td>
+                        <span className="rd">
+                          <span className="rd-under mono">Not until January</span>
+                          <span className="rd-bar"></span>
+                          <span className="vh">To be announced in January</span>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr className="ts-row" data-tr="2" style={{ '--w': '44%' } as React.CSSProperties}>
+                      <th scope="row">Third place</th>
+                      <td>
+                        <span className="rd">
+                          <span className="rd-under mono">Not until January</span>
+                          <span className="rd-bar"></span>
+                          <span className="vh">To be announced in January</span>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr className="ts-row" data-tr="3" style={{ '--w': '62%' } as React.CSSProperties}>
+                      <th scope="row">Best sponsor solution</th>
+                      <td>
+                        <span className="rd">
+                          <span className="rd-under mono">Not until January</span>
+                          <span className="rd-bar"></span>
+                          <span className="vh">To be announced in January</span>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr className="ts-row" data-tr="4" style={{ '--w': '48%' } as React.CSSProperties}>
+                      <th scope="row">People's choice</th>
+                      <td>
+                        <span className="rd">
+                          <span className="rd-under mono">Not until January</span>
+                          <span className="rd-bar"></span>
+                          <span className="vh">To be announced in January</span>
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div className="ts-foot">
+                  <span className="mono">Disclosure date</span>
+                  <b>January 2027</b>
+                </div>
+                <div className="ts-sign">
+                  <span className="mono">Signed</span>
+                  <b>RCEO, RCIG, RCVC</b>
+                </div>
+                <span className="ts-stamp mono" aria-hidden="true">
+                  Redacted
+                </span>
+              </div>
+            </div>
+          </section>
+
           <section id="schedule" className="show dk" ref={v.setShow} aria-labelledby="schH">
             <div className="show-pin" ref={v.setPin}>
               <div className="wrap show-grid">
                 <div className="show-left">
                   <p className="eye mono" aria-hidden="true">
-                    <kbd>03</kbd>Schedule
+                    <kbd>04</kbd>Schedule
                   </p>
                   <h2 id="schH" className="h2">
                     One day,
@@ -3677,158 +3817,11 @@ export default class CtrlBuild extends React.Component<any, any> {
             </div>
           </section>
 
-          <section id="tracks" className="sec" aria-labelledby="trH">
-            <div className="wrap">
-              <div className="board-head">
-                <p className="eye mono" aria-hidden="true">
-                  <kbd>04</kbd>Tracks
-                </p>
-                <h2 id="trH" className="h2">
-                  Pick a lane.
-                  <br />
-                  Or don't.
-                </h2>
-                <p className="lede">
-                  Five tracks. Press one to see what it covers. The open track is the spacebar, because it fits anything.
-                </p>
-              </div>
-              <div className="mon" aria-hidden="true">
-                <div className="mon-top mono">
-                  <i></i>
-                  <i></i>
-                  <i></i>
-                  <span>ctrl-build ~ tracks</span>
-                  <span className="mon-auto">{v.autoLabel}</span>
-                </div>
-                <p className="mon-l1 mono">
-                  <span className="mon-p">$ open track</span> <span className="mon-name" ref={v.setMonName}></span>
-                </p>
-                <p className="mon-l2">
-                  <span ref={v.setMonDesc}></span>
-                  <span className="mon-cur"></span>
-                </p>
-              </div>
-              <div className="kbd" role="group" aria-label="Tracks">
-                {v.tracks.map((t: any, tIdx: number) => (
-                  <React.Fragment key={tIdx}>
-                    <button type="button" className={`tk ${t.cls}`} aria-pressed={t.on} onClick={t.pick}>
-                      <span className="tk-face">
-                        <b>{t.label}</b>
-                        <span className="mono">{t.key}</span>
-                      </span>
-                    </button>
-                  </React.Fragment>
-                ))}
-              </div>
-              <p className="vh" aria-live="polite">
-                {v.trackName}: {v.trackDesc}
-              </p>
-            </div>
-          </section>
-
-          <section id="prizes" className="sec skyband" aria-labelledby="prH">
-            <div className="wrap">
-              <div className="board-head">
-                <p className="eye mono" aria-hidden="true">
-                  <kbd>05</kbd>Prizes
-                </p>
-                <h2 id="prH" className="h2">
-                  What's on
-                  <br />
-                  the line.
-                </h2>
-                <p className="lede">
-                  Five prizes. The numbers are on the term sheet, we just blacked them out until January. Hover a line if you think you're
-                  sly.
-                </p>
-              </div>
-              <div className="ts" ref={v.setTs}>
-                <div className="ts-top mono">
-                  <span>Term sheet</span>
-                  <span>CTRL Build 2027</span>
-                  <span>Draft v0.3</span>
-                </div>
-                <table className="ts-table">
-                  <caption className="vh">Prizes. All five are announced in January.</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Prize</th>
-                      <th scope="col">Value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="ts-row" data-tr="0" style={{ '--w': '72%' } as React.CSSProperties}>
-                      <th scope="row">First place</th>
-                      <td>
-                        <span className="rd">
-                          <span className="rd-under mono">Not until January</span>
-                          <span className="rd-bar"></span>
-                          <span className="vh">To be announced in January</span>
-                        </span>
-                      </td>
-                    </tr>
-                    <tr className="ts-row" data-tr="1" style={{ '--w': '54%' } as React.CSSProperties}>
-                      <th scope="row">Second place</th>
-                      <td>
-                        <span className="rd">
-                          <span className="rd-under mono">Not until January</span>
-                          <span className="rd-bar"></span>
-                          <span className="vh">To be announced in January</span>
-                        </span>
-                      </td>
-                    </tr>
-                    <tr className="ts-row" data-tr="2" style={{ '--w': '44%' } as React.CSSProperties}>
-                      <th scope="row">Third place</th>
-                      <td>
-                        <span className="rd">
-                          <span className="rd-under mono">Not until January</span>
-                          <span className="rd-bar"></span>
-                          <span className="vh">To be announced in January</span>
-                        </span>
-                      </td>
-                    </tr>
-                    <tr className="ts-row" data-tr="3" style={{ '--w': '62%' } as React.CSSProperties}>
-                      <th scope="row">Best sponsor solution</th>
-                      <td>
-                        <span className="rd">
-                          <span className="rd-under mono">Not until January</span>
-                          <span className="rd-bar"></span>
-                          <span className="vh">To be announced in January</span>
-                        </span>
-                      </td>
-                    </tr>
-                    <tr className="ts-row" data-tr="4" style={{ '--w': '48%' } as React.CSSProperties}>
-                      <th scope="row">People's choice</th>
-                      <td>
-                        <span className="rd">
-                          <span className="rd-under mono">Not until January</span>
-                          <span className="rd-bar"></span>
-                          <span className="vh">To be announced in January</span>
-                        </span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <div className="ts-foot">
-                  <span className="mono">Disclosure date</span>
-                  <b>January 2027</b>
-                </div>
-                <div className="ts-sign">
-                  <span className="mono">Signed</span>
-                  <b>RCEO, RCIG, RCVC</b>
-                </div>
-                <span className="ts-stamp mono" aria-hidden="true">
-                  Redacted
-                </span>
-              </div>
-            </div>
-          </section>
-
           <section id="sponsors" className="sec dk" aria-labelledby="spH">
             <div className="wrap">
               <div className="board-head">
                 <p className="eye mono" aria-hidden="true">
-                  <kbd>06</kbd>Sponsors
+                  <kbd>05</kbd>Sponsors
                 </p>
                 <h2 id="spH" className="h2">
                   Put your problem
@@ -3884,98 +3877,6 @@ export default class CtrlBuild extends React.Component<any, any> {
             </div>
           </section>
 
-          <section id="faq" className="sec" aria-labelledby="faqH">
-            <div className="wrap faq-grid">
-              <div className="faq-tools">
-                <p className="eye mono" aria-hidden="true">
-                  <kbd>07</kbd>FAQ
-                </p>
-                <h2 id="faqH" className="h2">
-                  Questions,
-                  <br />
-                  answered.
-                </h2>
-                <label htmlFor="faqSearch">Search the FAQ</label>
-                <div className="ask">
-                  <span className="ask-k" aria-hidden="true">
-                    ?
-                  </span>
-                  <input
-                    id="faqSearch"
-                    className="search"
-                    type="search"
-                    value={v.q}
-                    onChange={v.setQ}
-                    placeholder="Try: code, team, food"
-                    autoComplete="off"
-                  />
-                </div>
-                <div className="chips" role="group" aria-label="Filter questions by topic">
-                  {v.chips.map((c: any, cIdx: number) => (
-                    <React.Fragment key={cIdx}>
-                      <button type="button" className="chip" aria-pressed={c.on} onClick={c.pick}>
-                        {c.label}
-                        <i aria-hidden="true">{c.n}</i>
-                      </button>
-                    </React.Fragment>
-                  ))}
-                </div>
-                <button type="button" className="lucky" onClick={v.lucky}>
-                  <span className="mono" aria-hidden="true">
-                    Tab
-                  </span>
-                  <span>Pick one for me</span>
-                </button>
-                <p className="count" aria-live="polite">
-                  {v.count}
-                </p>
-              </div>
-              <div className="qa-list">
-                {v.faqs.map((f: any, fIdx: number) => (
-                  <React.Fragment key={fIdx}>
-                    <div className={`qa ${f.cls}`}>
-                      <h3 style={{ margin: '0', fontSize: 'inherit' }}>
-                        <button type="button" aria-expanded={f.open} onClick={f.toggle}>
-                          <span className="num" aria-hidden="true">
-                            {f.n}
-                          </span>
-                          <span className="qt">
-                            <span className="cat">{f.cat}</span>
-                            {f.q0}
-                            {f.hit && (
-                              <>
-                                <mark>{f.q1}</mark>
-                              </>
-                            )}
-                            {f.q2}
-                          </span>
-                          <span className="sign" aria-hidden="true">
-                            {f.sign}
-                          </span>
-                        </button>
-                      </h3>
-                      {f.isOpen && (
-                        <>
-                          <div className="qa-a">
-                            <b aria-hidden="true">A:</b>
-                            <p>{f.a}</p>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </React.Fragment>
-                ))}
-                {v.noMatch && (
-                  <>
-                    <p className="qa-none">
-                      Nothing matches that. Try fewer words, or email <a href="mailto:ctrlbuildto@gmail.com">ctrlbuildto@gmail.com</a>.
-                    </p>
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
-
           <section id="clubs" className="hz dk" ref={v.setHz} aria-labelledby="clH">
             <div className="hz-pin" ref={v.setHzPin}>
               <div className="hz-flood" ref={v.setHzFlood} aria-hidden="true"></div>
@@ -3983,7 +3884,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                 <div className="hz-panel hz-intro">
                   <div className="wrap hz-in">
                     <p className="eye mono" aria-hidden="true">
-                      <kbd>08</kbd>Organizers
+                      <kbd>06</kbd>Organizers
                     </p>
                     <h2 id="clH" className="h2">
                       Meet the people
@@ -4158,6 +4059,98 @@ export default class CtrlBuild extends React.Component<any, any> {
             </div>
           </section>
 
+          <section id="faq" className="sec" aria-labelledby="faqH">
+            <div className="wrap faq-grid">
+              <div className="faq-tools">
+                <p className="eye mono" aria-hidden="true">
+                  <kbd>07</kbd>FAQ
+                </p>
+                <h2 id="faqH" className="h2">
+                  Questions,
+                  <br />
+                  answered.
+                </h2>
+                <label htmlFor="faqSearch">Search the FAQ</label>
+                <div className="ask">
+                  <span className="ask-k" aria-hidden="true">
+                    ?
+                  </span>
+                  <input
+                    id="faqSearch"
+                    className="search"
+                    type="search"
+                    value={v.q}
+                    onChange={v.setQ}
+                    placeholder="Try: code, team, food"
+                    autoComplete="off"
+                  />
+                </div>
+                <div className="chips" role="group" aria-label="Filter questions by topic">
+                  {v.chips.map((c: any, cIdx: number) => (
+                    <React.Fragment key={cIdx}>
+                      <button type="button" className="chip" aria-pressed={c.on} onClick={c.pick}>
+                        {c.label}
+                        <i aria-hidden="true">{c.n}</i>
+                      </button>
+                    </React.Fragment>
+                  ))}
+                </div>
+                <button type="button" className="lucky" onClick={v.lucky}>
+                  <span className="mono" aria-hidden="true">
+                    Tab
+                  </span>
+                  <span>Pick one for me</span>
+                </button>
+                <p className="count" aria-live="polite">
+                  {v.count}
+                </p>
+              </div>
+              <div className="qa-list">
+                {v.faqs.map((f: any, fIdx: number) => (
+                  <React.Fragment key={fIdx}>
+                    <div className={`qa ${f.cls}`}>
+                      <h3 style={{ margin: '0', fontSize: 'inherit' }}>
+                        <button type="button" aria-expanded={f.open} onClick={f.toggle}>
+                          <span className="num" aria-hidden="true">
+                            {f.n}
+                          </span>
+                          <span className="qt">
+                            <span className="cat">{f.cat}</span>
+                            {f.q0}
+                            {f.hit && (
+                              <>
+                                <mark>{f.q1}</mark>
+                              </>
+                            )}
+                            {f.q2}
+                          </span>
+                          <span className="sign" aria-hidden="true">
+                            {f.sign}
+                          </span>
+                        </button>
+                      </h3>
+                      {f.isOpen && (
+                        <>
+                          <div className="qa-a">
+                            <b aria-hidden="true">A:</b>
+                            <p>{f.a}</p>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </React.Fragment>
+                ))}
+                {v.noMatch && (
+                  <>
+                    <p className="qa-none">
+                      Nothing matches that. Try fewer words, or email <a href="mailto:ctrlbuildto@gmail.com">ctrlbuildto@gmail.com</a>.
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
+
           <section id="notify" className="sec cta on-acc" ref={v.setCta} aria-labelledby="ctaH">
             <div className="wrap">
               <h2 id="ctaH" className="cta-h">
@@ -4203,19 +4196,19 @@ export default class CtrlBuild extends React.Component<any, any> {
                     <a href="#what">What it is</a>
                   </li>
                   <li>
-                    <a href="#challenges">Challenges</a>
-                  </li>
-                  <li>
-                    <a href="#schedule">Schedule</a>
-                  </li>
-                  <li>
-                    <a href="#tracks">Tracks</a>
+                    <a href="#challenges">Challenges and tracks</a>
                   </li>
                   <li>
                     <a href="#prizes">Prizes</a>
                   </li>
                   <li>
+                    <a href="#schedule">Schedule</a>
+                  </li>
+                  <li>
                     <a href="#sponsors">Sponsors</a>
+                  </li>
+                  <li>
+                    <a href="#clubs">Organizers</a>
                   </li>
                   <li>
                     <a href="#faq">FAQ</a>
