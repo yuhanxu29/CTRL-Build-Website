@@ -82,6 +82,9 @@ export default class CtrlBuild extends React.Component<any, any> {
       ['Q&A', 'l'],
       ['Demo', 'a'],
       ['Ship', 's'],
+      ['', 'o1', '/logos/rceo.png', 'RCEO'],
+      ['', 'o2', '/logos/rcig.png', 'RCIG'],
+      ['', 'o3', '/logos/rcvc.png', 'RCVC'],
     ];
     this.keyEls = [];
     this.bodies = [];
@@ -666,6 +669,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     window.addEventListener('blur', this.onBlur);
     window.addEventListener('pointerup', this.onTapUp);
     this.sfx = new Sfx();
+    this.watchPile();
     if (!this.sfx.on) this.setState({ sound: false });
     this.collect();
     this.setupDeal();
@@ -707,6 +711,8 @@ export default class CtrlBuild extends React.Component<any, any> {
     window.removeEventListener('blur', this.onBlur);
     window.removeEventListener('pointerup', this.onTapUp);
     if (this.sfx) this.sfx.close();
+    if (this.pileRO) this.pileRO.disconnect();
+    this.pileRO = null;
     this.sfx = null;
   }
 
@@ -870,6 +876,16 @@ export default class CtrlBuild extends React.Component<any, any> {
       b.vx = (Math.random() - 0.5) * 120;
     });
     this.renderBodies();
+  }
+  /* The pile's floor follows the hero's real height, which can change after fonts load. */
+  watchPile() {
+    var self = this,
+      pile = this.el.pile;
+    if (!pile || this.pileRO || !window.ResizeObserver) return;
+    this.pileRO = new ResizeObserver(function () {
+      self.resize();
+    });
+    this.pileRO.observe(pile);
   }
   resize() {
     var pile = this.el.pile;
@@ -2097,11 +2113,12 @@ export default class CtrlBuild extends React.Component<any, any> {
       keys: this.keyDefs.map(function (k, i) {
         return {
           label: k[0],
+          logo: k[2] || '',
           cls: 'v-' + k[1],
           ref: self.keyRefs[i],
           down: self.keyDown[i],
           tap: self.keyTap[i],
-          aria: k[0] + ' key, toss it',
+          aria: k[3] ? k[3] + ', one of the three organizers. Toss it' : k[0] + ' key, toss it',
         };
       }),
       briefs: this.briefs.map(function (b, i) {
@@ -2499,7 +2516,10 @@ export default class CtrlBuild extends React.Component<any, any> {
               {v.keys.map((k: any, kIdx: number) => (
                 <React.Fragment key={kIdx}>
                   <button type="button" className={`pk ${k.cls}`} ref={k.ref} onPointerDown={k.down} onClick={k.tap} aria-label={k.aria}>
-                    <span className="pk-face">{k.label}</span>
+                    <span className="pk-face">
+                      {k.logo && <img className="pk-logo" src={k.logo} alt="" draggable={false} />}
+                      {k.label}
+                    </span>
                   </button>
                 </React.Fragment>
               ))}
