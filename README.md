@@ -43,5 +43,6 @@ This repo is connected to the Vercel project `ctrl-build`. Every push to `main` 
 
 - "Get notified" and "Send us this receipt" open the visitor's email app. There is no sign-up form or mailing list behind them yet.
 - The date reads February 2027 and the prizes say they are announced in January. Change both in `components/CtrlBuild.tsx` if the event moves to March.
+- Paste the Google Form link into `NOTIFY_URL` in `app/page.tsx`. Every "Get notified" button uses it; until then they open an email.
 - Replace placeholders: the Instagram post tiles, the RCIG and RCVC Instagram handles and the RCVC link (`app/page.tsx`), sample briefs, prize amounts.
 - If the site moves to a paid domain, update `SITE` in `app/layout.tsx`.

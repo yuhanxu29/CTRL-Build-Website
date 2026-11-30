@@ -17,6 +17,13 @@ export default class CtrlBuild extends React.Component<any, any> {
     this.state = Object.assign({}, this.state || {}, {
       calm: false,
       sound: true,
+      cur: false,
+      sp: false,
+      spTier: 'Not sure yet',
+      spName: '',
+      spCo: '',
+      spMsg: '',
+      spCopied: false,
       sysRM: false,
       menu: false,
       live: false,
@@ -291,6 +298,10 @@ export default class CtrlBuild extends React.Component<any, any> {
         isC = k === 'Control' || k === 'Meta',
         isB = (k === 'b' || k === 'B') && !e.altKey,
         field = self.inField(e.target);
+      if (self.state.sp && k === 'Escape') {
+        self.closeSponsor();
+        return;
+      }
       /* Ctrl (or Cmd on a Mac) and B each press their own key on screen. Together they fire. */
       if (!e.repeat && !field) {
         if (isC) self.kc = true;
@@ -329,6 +340,45 @@ export default class CtrlBuild extends React.Component<any, any> {
       if (!self.keyLabel(e)) return;
       self.snd('keyUp', 0.9, self.keyPitch(e));
     };
+    /* One sponsor form for every "sponsor" button on the page. It writes the email for them. */
+    this.openSponsor = function (e) {
+      self.spFrom = e && e.currentTarget;
+      self.setState({ sp: true, spCopied: false });
+    };
+    this.openSponsorTier = function (e) {
+      self.spFrom = e && e.currentTarget;
+      self.setState({ sp: true, spCopied: false, spTier: self.tierDefs[self.state.tier][0] });
+    };
+    this.closeSponsor = function () {
+      self.setState({ sp: false });
+      var f = self.spFrom;
+      self.spFrom = null;
+      if (f && f.focus)
+        try {
+          f.focus({ preventScroll: true });
+        } catch (err) {}
+    };
+    this.spBackdrop = function (e) {
+      if (e.target === e.currentTarget) self.closeSponsor();
+    };
+    this.spSet = function (k) {
+      return function (e) {
+        var o = {};
+        o[k] = e.target.value;
+        self.setState(o);
+      };
+    };
+    this.spCopy = function () {
+      try {
+        navigator.clipboard.writeText('ctrlbuildto@gmail.com').then(function () {
+          self.setState({ spCopied: true });
+        });
+      } catch (err) {}
+    };
+    this.onLeave = function () {
+      if (self.el.cur) self.el.cur.style.opacity = '0';
+      self.ptr.x = -1;
+    };
     this.onBlur = function () {
       self.kc = self.kb = self.comboOn = false;
       self.holdLogo();
@@ -348,6 +398,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       } catch (err) {}
     };
     this.onTapUp = function () {
+      if (self.el.cur) self.el.cur.classList.remove('is-down');
       if (!self.tapDown) return;
       self.snd('keyUp', self.tapDown);
       self.tapDown = 0;
@@ -547,6 +598,7 @@ export default class CtrlBuild extends React.Component<any, any> {
   }
   tap(e) {
     if (this.sfx) this.sfx.unlock();
+    if (this.el.cur) this.el.cur.classList.add('is-down');
     var root = this.el.root,
       t = e.target;
     if (!root || !t || !t.closest) return;
@@ -667,6 +719,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('blur', this.onBlur);
+    document.documentElement.addEventListener('pointerleave', this.onLeave);
     window.addEventListener('pointerup', this.onTapUp);
     this.sfx = new Sfx();
     this.watchPile();
@@ -709,6 +762,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     window.removeEventListener('keydown', this.onKey);
     window.removeEventListener('keyup', this.onKeyUp);
     window.removeEventListener('blur', this.onBlur);
+    document.documentElement.removeEventListener('pointerleave', this.onLeave);
     window.removeEventListener('pointerup', this.onTapUp);
     if (this.sfx) this.sfx.close();
     if (this.pileRO) this.pileRO.disconnect();
@@ -878,6 +932,42 @@ export default class CtrlBuild extends React.Component<any, any> {
     this.renderBodies();
   }
   /* The pile's floor follows the hero's real height, which can change after fonts load. */
+  /* The pointer is a small keycap. Over anything clickable it widens and names what a click does;
+     over a sponsor it shows the sponsor's name. Its hot spot is the blue corner. */
+  cursorFx() {
+    var el = this.el.cur,
+      r = this.el.root;
+    if (!r) return;
+    if (!el) el = this.el.cur = r.querySelector('[data-cur]');
+    if (!el || !this.state.cur) return;
+    var px = this.ptr.x,
+      py = this.ptr.y;
+    if (px < 0 || this.isRM()) {
+      el.style.opacity = '0';
+      return;
+    }
+    el.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0)';
+    var u = document.elementFromPoint(px, py),
+      lab = '';
+    if (u && u.closest) {
+      var tip = u.closest('[data-tip]');
+      if (u.closest('input, textarea, select')) lab = null;
+      else if (tip) lab = tip.getAttribute('data-tip');
+      else if (u.closest('.pk')) lab = 'Drag';
+      else if (u.closest('.card')) lab = u.closest('button, a') ? 'Press' : 'Drag';
+      else if (u.closest('.ts-row')) lab = 'Peek';
+      else if (u.closest('a[href^="#"]')) lab = 'Go';
+      else if (u.closest('a')) lab = 'Open';
+      else if (u.closest('button, .ghost, summary')) lab = 'Press';
+    }
+    el.style.opacity = lab === null ? '0' : '1';
+    if (lab !== this.curLab) {
+      this.curLab = lab;
+      el.classList.toggle('has-l', !!lab);
+      var l = el.querySelector('[data-curl]');
+      if (l) l.textContent = lab || '';
+    }
+  }
   watchPile() {
     var self = this,
       pile = this.el.pile;
@@ -1076,6 +1166,7 @@ export default class CtrlBuild extends React.Component<any, any> {
   winMove(e) {
     this.ptr.x = e.clientX;
     this.ptr.y = e.clientY;
+    if (e.pointerType === 'mouse' && !this.state.cur) this.setState({ cur: true });
     var d = this.drag;
     if (d && e.pointerId === d.id) {
       var pr = this.el.pile.getBoundingClientRect(),
@@ -1491,6 +1582,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       vh = v.h,
       self = this;
     this.flowFx(v, vh);
+    this.cursorFx();
     var hero = this.el.hero;
     if (hero) {
       var hr = hero.getBoundingClientRect(),
@@ -2076,7 +2168,49 @@ export default class CtrlBuild extends React.Component<any, any> {
       people: [0, 1, 2, 3, 4].map(function (i) {
         return { i: i, cls: ['pp-a', 'pp-i', 'pp-s', 'pp-i', 'pp-m'][i] };
       }),
-      rootClass: (rm ? 'rm ' : '') + (st.menu ? 'menu-open' : ''),
+      rootClass: (rm ? 'rm ' : '') + (st.menu ? 'menu-open' : '') + (st.cur && !rm ? ' cur-on' : ''),
+      notify: /^https?:/.test(this.props.notifyUrl || '')
+        ? { href: this.props.notifyUrl, target: '_blank', rel: 'noopener' }
+        : {
+            href:
+              this.props.notifyUrl ||
+              'mailto:ctrlbuildto@gmail.com?subject=' + encodeURIComponent('Tell me when CTRL Build applications open'),
+          },
+      openSponsor: this.openSponsor,
+      openSponsorTier: this.openSponsorTier,
+      closeSponsor: this.closeSponsor,
+      spBackdrop: this.spBackdrop,
+      spOpen: st.sp,
+      spTier: st.spTier,
+      spName: st.spName,
+      spCo: st.spCo,
+      spMsg: st.spMsg,
+      spSetTier: this.spSet('spTier'),
+      spSetName: this.spSet('spName'),
+      spSetCo: this.spSet('spCo'),
+      spSetMsg: this.spSet('spMsg'),
+      spCopy: this.spCopy,
+      spCopyLabel: st.spCopied ? 'Copied' : 'Copy our address',
+      spTiers: ['Not sure yet'].concat(
+        this.tierDefs.map(function (t) {
+          return t[0];
+        }),
+      ),
+      spMail:
+        'mailto:ctrlbuildto@gmail.com?subject=' +
+        encodeURIComponent('CTRL Build sponsorship' + (st.spCo ? ': ' + st.spCo : '')) +
+        '&body=' +
+        encodeURIComponent(
+          'Hi CTRL Build team,\n\n' +
+            (st.spMsg ? st.spMsg + '\n\n' : 'We would like to talk about sponsoring CTRL Build.\n\n') +
+            'Tier: ' +
+            st.spTier +
+            '\nCompany: ' +
+            st.spCo +
+            '\nName: ' +
+            st.spName +
+            '\n',
+        ),
       pileClass: st.live ? 'live' : '',
       motionOff: rm ? 'true' : 'false',
       motionLabel: rm ? 'Motion: off' : 'Motion: on',
@@ -2284,6 +2418,66 @@ export default class CtrlBuild extends React.Component<any, any> {
           <i style={{ left: '47%', width: '150px', height: '76px' }} data-f="0.08" data-b="0.98"></i>
           <i style={{ left: '75%', width: '64px', height: '64px' }} data-f="0.6" data-b="0.05"></i>
         </div>
+        <div className="cur" data-cur aria-hidden="true">
+          <span className="cur-key">
+            <span className="cur-l" data-curl></span>
+          </span>
+        </div>
+        {v.spOpen && (
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="spT" onClick={v.spBackdrop}>
+            <form className="modal-card" action={v.spMail}>
+              <p className="eye mono" aria-hidden="true">
+                <kbd>Esc</kbd>Sponsor a challenge
+              </p>
+              <h2 id="spT" className="modal-h">
+                Tell us what you have in mind.
+              </h2>
+              <p className="modal-p">
+                This writes an email to ctrlbuildto@gmail.com and opens it in your mail app. Nothing is sent until you press send there.
+              </p>
+              <div className="modal-grid">
+                <label className="fld">
+                  <span className="mono">Your name</span>
+                  <input type="text" value={v.spName} onChange={v.spSetName} autoComplete="name" autoFocus />
+                </label>
+                <label className="fld">
+                  <span className="mono">Company</span>
+                  <input type="text" value={v.spCo} onChange={v.spSetCo} autoComplete="organization" />
+                </label>
+                <label className="fld fld-w">
+                  <span className="mono">Tier</span>
+                  <select value={v.spTier} onChange={v.spSetTier}>
+                    {v.spTiers.map((t: string) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="fld fld-w">
+                  <span className="mono">Anything else (optional)</span>
+                  <textarea
+                    rows={3}
+                    value={v.spMsg}
+                    onChange={v.spSetMsg}
+                    placeholder="The problem you would bring, questions, timing"
+                  ></textarea>
+                </label>
+              </div>
+              <div className="modal-row">
+                <a className="btn btn-ink" href={v.spMail}>
+                  Open the email
+                </a>
+                <button type="button" className="btn btn-line" onClick={v.spCopy}>
+                  {v.spCopyLabel}
+                </button>
+                <button type="button" className="btn btn-line" onClick={v.closeSponsor}>
+                  Close
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
         <div className="stamps" aria-hidden="true">
           <span className="stamp" data-stamp="0">
             <span>B</span>
@@ -2371,11 +2565,20 @@ export default class CtrlBuild extends React.Component<any, any> {
               <a className="nl" href="#schedule">
                 Schedule
               </a>
+              <a className="nl nl-x" href="#tracks">
+                Tracks
+              </a>
+              <a className="nl nl-x" href="#prizes">
+                Prizes
+              </a>
               <a className="nl" href="#sponsors">
                 Sponsors
               </a>
               <a className="nl" href="#faq">
                 FAQ
+              </a>
+              <a className="nl" href="#clubs">
+                Organizers
               </a>
               <button
                 type="button"
@@ -2387,7 +2590,7 @@ export default class CtrlBuild extends React.Component<any, any> {
               >
                 <span>{v.soundLabel}</span>
               </button>
-              <a className="btn btn-ink" href="#notify">
+              <a className="btn btn-ink" {...v.notify}>
                 Get notified
               </a>
             </nav>
@@ -2405,14 +2608,23 @@ export default class CtrlBuild extends React.Component<any, any> {
             <a className="nl" href="#schedule" onClick={v.closeMenu}>
               Schedule
             </a>
+            <a className="nl" href="#tracks" onClick={v.closeMenu}>
+              Tracks
+            </a>
+            <a className="nl" href="#prizes" onClick={v.closeMenu}>
+              Prizes
+            </a>
             <a className="nl" href="#sponsors" onClick={v.closeMenu}>
               Sponsors
             </a>
             <a className="nl" href="#faq" onClick={v.closeMenu}>
               FAQ
             </a>
+            <a className="nl" href="#clubs" onClick={v.closeMenu}>
+              Organizers
+            </a>
             <div className="row">
-              <a className="btn btn-ink" href="#notify" onClick={v.closeMenu}>
+              <a className="btn btn-ink" {...v.notify} onClick={v.closeMenu}>
                 Get notified
               </a>
               <button type="button" className="snd mono" aria-pressed={v.soundOn} aria-label="Sound effects" onClick={v.toggleSound}>
@@ -2497,12 +2709,12 @@ export default class CtrlBuild extends React.Component<any, any> {
                   pitch it to investors before dinner. No code required. Free, and we feed you twice.
                 </p>
                 <div className="ctas">
-                  <a className="btn btn-ink" href="#notify">
+                  <a className="btn btn-ink" {...v.notify}>
                     Get notified in January
                   </a>
-                  <a className="btn btn-line" href="#sponsors">
+                  <button type="button" className="btn btn-line" onClick={v.openSponsor}>
                     Sponsor a challenge
-                  </a>
+                  </button>
                 </div>
               </div>
             </div>
@@ -2699,9 +2911,9 @@ export default class CtrlBuild extends React.Component<any, any> {
                     </div>
                     <div className="card-foot">
                       <span></span>
-                      <a className="btn-mini" href="#sponsors">
+                      <button type="button" className="btn-mini" onClick={v.openSponsor}>
                         Bring us a brief
-                      </a>
+                      </button>
                     </div>
                   </article>
                 </div>
@@ -3115,9 +3327,9 @@ export default class CtrlBuild extends React.Component<any, any> {
                     </div>
                     <p className="rc-c rc-m">Thanks for backing builders.</p>
                   </div>
-                  <a className="btn btn-ink" href={v.tierMail}>
+                  <button type="button" className="btn btn-ink" onClick={v.openSponsorTier}>
                     Send us this receipt
-                  </a>
+                  </button>
                   <p className="memo-foot">Want something custom? Same inbox.</p>
                 </aside>
               </div>
@@ -3294,18 +3506,18 @@ export default class CtrlBuild extends React.Component<any, any> {
                 </span>
               </h2>
               <div className="cta-row">
-                <p>Applications open in January. Send us one email and we'll tell you the day they do.</p>
+                <p>Applications open in January. Leave your name and email and we'll tell you the day they do.</p>
                 <div className="ctas">
-                  <a className="enter" href="mailto:ctrlbuildto@gmail.com?subject=Tell%20me%20when%20CTRL%20Build%20applications%20open">
+                  <a className="enter" {...v.notify}>
                     <span className="mono">Enter</span>
                     <b>Get notified</b>
                   </a>
                 </div>
               </div>
               <p style={{ marginTop: '28px' }}>
-                <a className="btn btn-line" href="#sponsors">
+                <button type="button" className="btn btn-line" onClick={v.openSponsor}>
                   Sponsor a challenge instead
-                </a>
+                </button>
               </p>
             </div>
           </section>

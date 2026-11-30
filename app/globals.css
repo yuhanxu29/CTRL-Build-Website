@@ -837,3 +837,30 @@ kbd{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9em;border:
 }
 .rm .show-pin{min-height:0}
 @media (min-width:901px) and (max-height:800px){.hero{padding-bottom:124px}.hero-grid{padding-top:28px}.hero-h1{font-size:min(clamp(4.25rem,1rem + 11vw,13.5rem),21vh)}}
+
+/* keycap cursor */
+.cur{position:fixed;left:0;top:0;z-index:70;pointer-events:none;opacity:0;will-change:transform}
+@media (hover:hover) and (pointer:fine){.cur-on,.cur-on *{cursor:none!important}.cur-on input,.cur-on textarea,.cur-on select{cursor:auto!important}}
+.cur-key{display:flex;align-items:center;justify-content:center;position:absolute;left:10px;top:12px;min-width:22px;height:22px;border:2px solid var(--ink);background:#fff;box-shadow:0 5px 0 var(--ink);transition:height .12s ease-out,padding .12s ease-out,transform .07s,box-shadow .07s}
+.cur-key::before{content:"";position:absolute;left:-12px;top:-14px;width:7px;height:7px;background:var(--acc);outline:2px solid #fff}
+.cur-l{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;line-height:1;color:var(--ink);white-space:nowrap}
+.cur.has-l .cur-key{height:28px;padding:0 9px}
+.cur.is-down .cur-key{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+/* sponsor form */
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(14,37,64,.86);overflow-y:auto}
+.modal-card{width:min(640px,100%);margin:auto;padding:clamp(22px,4vw,36px);background:var(--gr);color:var(--ink);border:2px solid var(--ink);box-shadow:0 12px 0 var(--sky);display:flex;flex-direction:column;gap:16px}
+.modal-h{font-weight:900;font-size:clamp(1.9rem,1.2rem + 2vw,2.75rem);line-height:.98;letter-spacing:-.035em}
+.modal-p{color:var(--mu);font-size:16px;max-width:52ch}
+.modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld-w{grid-column:1 / -1}
+.fld .mono{font-size:14px;font-weight:600;color:var(--mu)}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-size:17px;border-radius:0}
+.fld textarea{resize:vertical}
+.modal-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.modal .btn{min-height:50px;font-size:17px;padding:0 20px}
+@media (max-width:600px){.modal-grid{grid-template-columns:minmax(0,1fr)}}
+/* eight sections in the menu bar need a little more room */
+.nav-links .nl{padding:0 10px}
+@media (max-width:1280px){.brand-word{display:none}}
+@media (max-width:1090px){.nav-links .nl-x{display:none}}
