@@ -1747,6 +1747,7 @@ export default class CtrlBuild extends React.Component<any, any> {
   winMove(e) {
     this.ptr.x = e.clientX;
     this.ptr.y = e.clientY;
+    this.ptrType = e.pointerType;
     if (e.pointerType === 'mouse' && !this.state.cur) this.setState({ cur: true });
     var d = this.drag;
     if (d && e.pointerId === d.id) {
@@ -2164,7 +2165,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     var v = this.view(),
       vh = v.h,
       self = this;
-    this.flowFx(v, vh);
+    this.flowFx(v, vh, dt);
     this.cursorFx();
     this.evFx(v, vh, dt);
     var hero = this.el.hero;
@@ -2383,7 +2384,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     });
     if (this.el.strip) this.el.strip.style.opacity = '';
   }
-  flowFx(v, vh) {
+  flowFx(v, vh, dt) {
     var top = v.top,
       i,
       root = this.el.root,
@@ -2455,6 +2456,7 @@ export default class CtrlBuild extends React.Component<any, any> {
         sx = 0;
       if (hz && hp && hz.offsetHeight > hp.offsetHeight + 200)
         sx = Math.max(0, Math.min(hz.offsetHeight - hp.offsetHeight, sy - (hz.offsetTop - 72)));
+      this.bdRect = null;
       for (i = 0; i < ks.length; i++) {
         var g = ks[i],
           f = +g.getAttribute('data-f'),
@@ -2463,7 +2465,9 @@ export default class CtrlBuild extends React.Component<any, any> {
         var lx = (parseFloat(g.style.left) / 100) * W,
           x = lx - sx * f * 1.8;
         x = (((x % WW) + WW) % WW) - 140;
-        g.style.transform = 'translate3d(' + (x - lx).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+        var m = this.bdPush(g, x, y, dt || 0);
+        g.style.transform =
+          'translate3d(' + (x - lx + m.dx).toFixed(1) + 'px,' + (y + m.dy).toFixed(1) + 'px,0)' + (m.a ? ' rotate(' + m.a.toFixed(2) + 'deg)' : '');
       }
     }
     var act = -1;
@@ -2476,6 +2480,96 @@ export default class CtrlBuild extends React.Component<any, any> {
         else sps[i].removeAttribute('aria-current');
       }
     }
+  }
+  /* ---------- backdrop keycaps: magnetic repulsion from the pointer ----------
+     Each key is a damped spring tied to its scroll position (its anchor). The pointer is a repelling pole
+     with a soft, finite reach: force = A(1 - s/R)^2 for s < R, where s is the gap from the pointer to the
+     key's nearest edge, so a wide key feels the pole at its edge, not only at its centre. Mass grows with
+     the key's size, so big keys give way less. The force acts at that nearest edge point, so a push off
+     centre also turns the key (torque = r x F) before the springs bring it back. */
+  bdPush(g, x, y, dt) {
+    var b = g._bp;
+    if (!b) {
+      var w = parseFloat(g.style.width) || 64,
+        h = parseFloat(g.style.height) || 64,
+        m = Math.sqrt(w * h) / 64;
+      b = g._bp = { w: w, h: h, m: m, I: (m * (w * w + h * h)) / 12, dx: 0, dy: 0, vx: 0, vy: 0, a: 0, va: 0 };
+    }
+    if (!dt) return b;
+    var R = 170, // reach of the field past a key's edge, px
+      A = 9000, // field strength at contact
+      W0 = 7, // spring stiffness per unit mass: k/m = W0^2 (about 1.1 Hz)
+      Z = 0.5, // damping ratio, under 1 so keys overshoot a little and wobble home
+      WR = 9, // the same for rotation
+      ZR = 0.6,
+      TQ = 0.012, // how strongly an off-centre push turns a key
+      MAXD = 240,
+      MAXA = 0.35; // rad
+    var px = -1e4,
+      py = -1e4,
+      on = this.ptr && this.ptr.x >= 0 && (this.ptrType === 'mouse' || this.ptrType === 'pen');
+    if (on) {
+      var br = this.bdRect || (this.bdRect = this.bd.getBoundingClientRect());
+      px = this.ptr.x - br.left;
+      py = this.ptr.y - br.top;
+    }
+    var n = 2,
+      h2 = dt / n;
+    for (var s = 0; s < n; s++) {
+      var l = x + b.dx,
+        t = y + b.dy,
+        cx = l + b.w / 2,
+        cy = t + b.h / 2,
+        nx = Math.max(l, Math.min(px, l + b.w)), // nearest point on the key to the pointer
+        ny = Math.max(t, Math.min(py, t + b.h)),
+        ex = nx - px,
+        ey = ny - py,
+        gap = Math.sqrt(ex * ex + ey * ey),
+        fx = 0,
+        fy = 0,
+        tq = 0;
+      if (gap < R) {
+        if (gap < 0.5) {
+          /* pointer is over the key: push straight out from its centre */
+          ex = cx - px;
+          ey = cy - py;
+          var c = Math.sqrt(ex * ex + ey * ey) || 1;
+          ex /= c;
+          ey /= c;
+          nx = px;
+          ny = py;
+        } else {
+          ex /= gap;
+          ey /= gap;
+        }
+        var q = 1 - gap / R,
+          f = A * q * q;
+        fx = ex * f;
+        fy = ey * f;
+        tq = ((nx - cx) * fy - (ny - cy) * fx) * TQ;
+      }
+      var k = b.m * W0 * W0,
+        cd = 2 * Z * W0 * b.m;
+      b.vx += ((fx - k * b.dx - cd * b.vx) / b.m) * h2;
+      b.vy += ((fy - k * b.dy - cd * b.vy) / b.m) * h2;
+      b.dx += b.vx * h2;
+      b.dy += b.vy * h2;
+      var kr = b.I * WR * WR,
+        cr = 2 * ZR * WR * b.I;
+      b.va += ((tq - kr * b.a - cr * b.va) / b.I) * h2;
+      b.a += b.va * h2;
+    }
+    var d = Math.sqrt(b.dx * b.dx + b.dy * b.dy);
+    if (d > MAXD) {
+      b.dx *= MAXD / d;
+      b.dy *= MAXD / d;
+    }
+    if (b.a > MAXA) (b.a = MAXA), (b.va = Math.min(b.va, 0));
+    else if (b.a < -MAXA) (b.a = -MAXA), (b.va = Math.max(b.va, 0));
+    /* settle to exactly zero so idle keys don't creep */
+    if (Math.abs(b.dx) + Math.abs(b.dy) < 0.05 && Math.abs(b.vx) + Math.abs(b.vy) < 0.5) b.dx = b.dy = b.vx = b.vy = 0;
+    if (Math.abs(b.a) < 0.0005 && Math.abs(b.va) < 0.005) b.a = b.va = 0;
+    return { dx: b.dx, dy: b.dy, a: (b.a * 180) / Math.PI };
   }
   startLoop() {
     if (this.raf) return;
