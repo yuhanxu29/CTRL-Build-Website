@@ -435,6 +435,7 @@ export default class CtrlBuild extends React.Component<any, any> {
         return;
       }
       if (!field && !self.state.sp && self.kbType(e)) return;
+      if (!field && !self.state.sp && self.trackKey(e)) return;
       if (e.repeat || field) return;
       /* A shortcut that belongs to the browser (copy, reload, new tab): stay out of its way. */
       if ((e.ctrlKey || e.metaKey) && !isC) return;
@@ -840,6 +841,9 @@ export default class CtrlBuild extends React.Component<any, any> {
     document.documentElement.addEventListener('pointerleave', this.onLeave);
     window.addEventListener('pointerup', this.onTapUp);
     this.sfx = new Sfx();
+    /* The keys land before a visitor can have touched the page, and browsers only allow sound after a touch.
+       Stay quiet for the first drop so it is the same on every load. */
+    this.hitQuiet = performance.now() + 2600;
     this.watchPile();
     if (!this.sfx.on) this.setState({ sound: false });
     this.collect();
@@ -1044,7 +1048,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     var wrap = one('[data-kbw]');
     if (!wrap) return;
     var ev = 'monitor',
-      REST = ev === 'desk' ? [34, -1, 0.7] : [28, -2, 1];
+      REST = ev === 'desk' ? [34, -1, 0.7] : [28, 0, 1];
     var K = (this.kbd = {
       wrap: wrap,
       stage: one('[data-kbs]'),
@@ -1159,6 +1163,33 @@ export default class CtrlBuild extends React.Component<any, any> {
     c.st.style.width = arc.toFixed(1) + 'px';
     c.st.style.marginLeft = (-arc / 2).toFixed(1) + 'px';
     if (c.chin) c.chin.style.transform = 'translate3d(-50%,0,' + (R * (c.ct - 1) + 1).toFixed(1) + 'px)';
+  }
+  /* F1 to F4 and Space pick a track while the tracks console is on screen. */
+  trackKey(e) {
+    var i = e.code === 'Space' ? 4 : /^F[1-4]$/.test(e.code) ? +e.code.slice(1) - 1 : -1;
+    if (i < 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (this.kbd && this.kbd.cap)) return false;
+    var r = this.el.root,
+      ct = r && r.querySelector('.ct'),
+      vh = window.innerHeight || 800;
+    if (!ct) return false;
+    var b = ct.getBoundingClientRect();
+    if (b.top > vh * 0.72 || b.bottom < vh * 0.3) return false;
+    var a = document.activeElement;
+    /* Space on a focused button should press that button, unless it is one of the track keys. */
+    if (e.code === 'Space' && a && a.closest && a.closest('button, summary') && !a.closest('.ct .kbd')) return false;
+    e.preventDefault();
+    if (e.repeat) return true;
+    var keys = ct.querySelectorAll('.tk'),
+      k = keys[i];
+    if (k) {
+      k.classList.add('is-down');
+      setTimeout(function () {
+        k.classList.remove('is-down');
+      }, 160);
+    }
+    this.snd('keyDown', i === 4 ? 0.9 : 0.8, i === 4 ? 0.72 : 1, 0);
+    this.setState({ track: i, autoT: false });
+    return true;
   }
   kbBoardOf(k) {
     var K = this.kbd;
@@ -1375,7 +1406,10 @@ export default class CtrlBuild extends React.Component<any, any> {
         st = Math.min(dt, 0.033);
       K.boards.forEach(function (o) {
         o.rx += (o.rx0 - ny * 1.6 * o.gain - o.rx) * ease;
-        o.rz += (o.rz0 + nx * 2.2 * o.gain - o.rz) * ease;
+        o.rz += (o.rz0 + nx * 2.6 * o.gain - o.rz) * ease;
+        /* come to a full stop, so a key near the pointer is not still creeping under it */
+        if (Math.abs(o.rz0 + nx * 2.6 * o.gain - o.rz) < 0.03) o.rz = o.rz0 + nx * 2.6 * o.gain;
+        if (Math.abs(o.rx0 - ny * 1.6 * o.gain - o.rx) < 0.03) o.rx = o.rx0 - ny * 1.6 * o.gain;
         o.dv += (-260 * o.dip - 24 * o.dv) * st;
         o.dip += o.dv * st;
         o.el.style.setProperty('--rx', o.rx.toFixed(2) + 'deg');
@@ -1643,8 +1677,9 @@ export default class CtrlBuild extends React.Component<any, any> {
     }
     /* Every real knock makes a sound: a clack for key on key, a duller thud for the floor and
        walls. Keys that are only resting on each other stay under the threshold. */
-    if (this.hitK > 170) this.snd('clack', (this.hitK - 170) / 1900, undefined, 45);
-    if (this.hitW > 190) this.snd('thud', (this.hitW - 190) / 2100, undefined, 45);
+    var loud = performance.now() > this.hitQuiet;
+    if (loud && this.hitK > 170) this.snd('clack', (this.hitK - 170) / 1900, undefined, 60);
+    if (loud && this.hitW > 190) this.snd('thud', (this.hitW - 190) / 2100, undefined, 60);
     this.hitK = 0;
     this.hitW = 0;
   }
@@ -1673,6 +1708,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch (err) {}
+    this.hitQuiet = 0;
     if (this.keyEls[i]) this.keyEls[i].classList.add('is-grab');
   }
   onKeyTap(i, e) {
@@ -3996,10 +4032,10 @@ export default class CtrlBuild extends React.Component<any, any> {
                       {r === 4 && (
                         <>
                           <span className="kk kk-brand" style={{ '--u': 1.5 }} data-code="ControlLeft" aria-hidden="true">
-                            Ctrl
+                            <span className="kcap">Ctrl</span>
                           </span>
                           <span className="kk kk-brand b" style={{ '--u': 1.5 }} data-code="AltLeft" aria-hidden="true">
-                            B
+                            <span className="kcap">B</span>
                           </span>
                           <button
                             type="button"
@@ -4009,7 +4045,7 @@ export default class CtrlBuild extends React.Component<any, any> {
                             onClick={v.openSponsor}
                             data-tip="Sponsor a challenge"
                           >
-                            Your logo here
+                            <span className="kcap">Your logo here</span>
                           </button>
                         </>
                       )}
@@ -4024,7 +4060,9 @@ export default class CtrlBuild extends React.Component<any, any> {
                           data-tip={k.name}
                           aria-label={k.name}
                         >
-                          <img className="kcl" src={k.src} alt="" loading="lazy" />
+                          <span className="kcap">
+                            <img className="kcl" src={k.src} alt="" loading="lazy" />
+                          </span>
                         </button>
                       ))}
                     </div>

@@ -64,27 +64,23 @@ function knock(c: Ctx, out: AudioNode, t: number, o: any) {
   osc.stop(t + o.d + 0.02);
 }
 
-/* A struck resonance: a few milliseconds of noise ring a narrow filter, the way a keyboard case
-   or a keycap rings when it is hit. `tau` is how long it rings, in seconds. */
+/* A struck resonance: a sine that starts at once and dies away, the way a keyboard case or a keycap
+   rings when it is hit. `tau` is how long it rings, in seconds. It is the same every time it is called,
+   so a key sounds like the same key on every press. */
 function ping(c: Ctx, out: AudioNode, t: number, o: any) {
-  var src = c.createBufferSource();
-  src.buffer = noise(c);
-  var hit = c.createGain();
-  hit.gain.setValueAtTime(0.0001, t);
-  hit.gain.linearRampToValueAtTime(1, t + 0.0006);
-  hit.gain.exponentialRampToValueAtTime(0.0001, t + (o.hit || 0.004));
-  var f = c.createBiquadFilter();
-  f.type = 'bandpass';
-  f.frequency.value = o.f;
-  f.Q.value = Math.max(0.7, Math.PI * o.f * o.tau);
-  var g = c.createGain();
-  g.gain.value = o.g;
-  src.connect(hit);
-  hit.connect(f);
-  f.connect(g);
+  var osc = c.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(o.f * 1.04, t);
+  osc.frequency.exponentialRampToValueAtTime(o.f * 0.94, t + o.tau * 3);
+  var g = c.createGain(),
+    end = t + o.tau * 7;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(o.g, t + 0.0009);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  osc.connect(g);
   g.connect(out);
-  src.start(t, Math.random() * 0.3);
-  src.stop(t + 0.03);
+  osc.start(t);
+  osc.stop(end + 0.01);
 }
 
 function jitter(n: number) {
@@ -92,53 +88,53 @@ function jitter(n: number) {
 }
 
 /* The reference for these is a lubed linear switch in a heavy, foam-filled case: the press is a
-   deep, rounded "thock" (most of it under 500 Hz, with only a soft click on top), the release is
-   lighter and higher, and loose keycaps are a brighter plastic tick. */
+   deep, rounded "thock" (nearly all of it under 600 Hz, with a soft felt-like tap on top and no click),
+   the release is lighter, and loose keycaps knock like small wooden blocks, not like hard plastic. */
 export var voices = {
   /* Key bottoming out. `vol` 0..1, `pitch` below 1 is a bigger key. */
   keyDown: function (c: Ctx, out: AudioNode, t: number, vol?: number, pitch?: number) {
-    var v = (vol === undefined ? 1 : vol) * 2.7,
-      p = (pitch || 1) * jitter(0.06);
-    ping(c, out, t, { f: 172 * p, tau: 0.03, g: 11 * v });
-    ping(c, out, t, { f: 398 * p, tau: 0.02, g: 6 * v });
-    ping(c, out, t, { f: 760 * p, tau: 0.011, g: 2.2 * v });
-    ping(c, out, t, { f: 2300 * p * jitter(0.1), tau: 0.003, g: 0.5 * v, hit: 0.002 });
-    knock(c, out, t, { f: 150 * p, f2: 92 * p, d: 0.06, g: 0.07 * v });
+    var v = vol === undefined ? 1 : vol,
+      p = (pitch || 1) * jitter(0.03);
+    ping(c, out, t, { f: 148 * p, tau: 0.021, g: 0.2 * v });
+    ping(c, out, t, { f: 286 * p, tau: 0.013, g: 0.13 * v });
+    ping(c, out, t, { f: 540 * p, tau: 0.008, g: 0.07 * v });
+    ping(c, out, t, { f: 860 * p, tau: 0.004, g: 0.028 * v });
+    knock(c, out, t, { f: 132 * p, f2: 78 * p, d: 0.07, g: 0.1 * v });
+    burst(c, out, t, { type: 'lowpass', f: 950, f2: 380, d: 0.016, g: 0.05 * v, a: 0.001 });
   },
-  /* Key coming back up and topping out: thinner, higher and quieter than the press. */
+  /* Key coming back up and topping out: the same body, thinner and quieter. */
   keyUp: function (c: Ctx, out: AudioNode, t: number, vol?: number, pitch?: number) {
-    var v = (vol === undefined ? 1 : vol) * 3,
-      p = (pitch || 1) * jitter(0.06);
-    ping(c, out, t, { f: 510 * p, tau: 0.012, g: 2.2 * v });
-    ping(c, out, t, { f: 1180 * p, tau: 0.007, g: 1.2 * v });
-    ping(c, out, t, { f: 2900 * p, tau: 0.0025, g: 0.3 * v, hit: 0.002 });
+    var v = vol === undefined ? 1 : vol,
+      p = (pitch || 1) * jitter(0.03);
+    ping(c, out, t, { f: 262 * p, tau: 0.012, g: 0.06 * v });
+    ping(c, out, t, { f: 520 * p, tau: 0.007, g: 0.04 * v });
+    burst(c, out, t, { type: 'lowpass', f: 1500, f2: 600, d: 0.01, g: 0.018 * v, a: 0.001 });
   },
   /* The smallest sound on the site: a soft tick for a row toggling. */
   tick: function (c: Ctx, out: AudioNode, t: number, vol?: number) {
-    var v = (vol === undefined ? 1 : vol) * 3.6,
-      p = jitter(0.06);
-    ping(c, out, t, { f: 1350 * p, tau: 0.006, g: 1.3 * v, hit: 0.002 });
-    ping(c, out, t, { f: 620 * p, tau: 0.01, g: 1 * v });
+    var v = vol === undefined ? 1 : vol,
+      p = jitter(0.03);
+    ping(c, out, t, { f: 470 * p, tau: 0.007, g: 0.07 * v });
+    ping(c, out, t, { f: 905 * p, tau: 0.004, g: 0.022 * v });
   },
-  /* Two keycaps touching: hollow plastic on plastic. `s` 0..1 is how hard. */
+  /* Two keycaps touching: a short, dull knock. `s` 0..1 is how hard. */
   clack: function (c: Ctx, out: AudioNode, t: number, s?: number) {
     var k = Math.max(0, Math.min(1, s === undefined ? 0.5 : s)),
-      p = jitter(0.18),
-      a = 0.9 + 2.8 * k;
-    ping(c, out, t, { f: 1180 * p, tau: 0.009, g: 2.4 * a });
-    ping(c, out, t, { f: 2350 * p, tau: 0.005, g: 1.2 * a, hit: 0.002 });
-    ping(c, out, t, { f: 3900 * p, tau: 0.002, g: 0.4 * a, hit: 0.0015 });
-    ping(c, out, t, { f: 540 * p, tau: 0.012, g: 1.4 * a });
+      p = jitter(0.07),
+      a = 0.45 + 1.4 * k;
+    ping(c, out, t, { f: 330 * p, tau: 0.011, g: 0.036 * a });
+    ping(c, out, t, { f: 690 * p, tau: 0.006, g: 0.017 * a });
+    ping(c, out, t, { f: 1240 * p, tau: 0.003, g: 0.006 * a });
+    burst(c, out, t, { type: 'lowpass', f: 1700, f2: 700, d: 0.008, g: 0.012 * a, a: 0.001 });
   },
   /* A keycap landing on the desk or bumping a wall: the same cap, with the desk's lower knock under it. */
   thud: function (c: Ctx, out: AudioNode, t: number, s?: number) {
     var k = Math.max(0, Math.min(1, s === undefined ? 0.5 : s)),
-      p = jitter(0.14),
-      a = 0.75 + 2.25 * k;
-    ping(c, out, t, { f: 235 * p, tau: 0.028, g: 7 * a });
-    ping(c, out, t, { f: 640 * p, tau: 0.013, g: 2.6 * a });
-    ping(c, out, t, { f: 1700 * p, tau: 0.004, g: 0.7 * a, hit: 0.002 });
-    knock(c, out, t, { f: 128 * p, f2: 80 * p, d: 0.07, g: 0.06 * a });
+      p = jitter(0.06),
+      a = 0.5 + 1.6 * k;
+    ping(c, out, t, { f: 186 * p, tau: 0.024, g: 0.05 * a });
+    ping(c, out, t, { f: 410 * p, tau: 0.011, g: 0.03 * a });
+    knock(c, out, t, { f: 124 * p, f2: 76 * p, d: 0.07, g: 0.04 * a });
   },
   /* A card moving through the air. */
   whoosh: function (c: Ctx, out: AudioNode, t: number) {
@@ -212,7 +208,13 @@ export class Sfx {
         lim.release.value = 0.12;
         var g = this.ctx.createGain();
         g.gain.value = 0.5;
-        g.connect(lim);
+        /* Nothing on a thocky board lives above a few kHz; rolling it off takes the plastic edge away. */
+        var soft = this.ctx.createBiquadFilter();
+        soft.type = 'lowpass';
+        soft.frequency.value = 3800;
+        soft.Q.value = 0.5;
+        g.connect(soft);
+        soft.connect(lim);
         lim.connect(this.ctx.destination);
         this.out = g;
       }
