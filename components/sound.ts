@@ -98,6 +98,13 @@ export var voices = {
     burst(c, out, t, { type: 'bandpass', f: 820 * p, q: 2.6, d: 0.032, g: 0.22 + 0.7 * k, a: 0.001 });
     knock(c, out, t, { f: 330 * p, f2: 230 * p, d: 0.045, g: 0.025 + 0.07 * k });
   },
+  /* A keycap landing on the floor or bumping a wall: lower and duller than key on key. */
+  thud: function (c: Ctx, out: AudioNode, t: number, s?: number) {
+    var k = Math.max(0, Math.min(1, s === undefined ? 0.5 : s)),
+      p = jitter(0.12);
+    knock(c, out, t, { f: 185 * p, f2: 92 * p, d: 0.075, g: 0.05 + 0.2 * k });
+    burst(c, out, t, { type: 'lowpass', f: 420 * p, d: 0.04, g: 0.1 + 0.5 * k, a: 0.001 });
+  },
   /* A card moving through the air. */
   whoosh: function (c: Ctx, out: AudioNode, t: number) {
     var src = c.createBufferSource();

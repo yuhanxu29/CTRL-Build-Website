@@ -277,30 +277,72 @@ export default class CtrlBuild extends React.Component<any, any> {
     this.ptr = { x: -1, y: -1 };
     this.typed = { x: 0, y: 0, px: -1, py: -1, t: 0, n: 0 };
     this.pileHot = 0;
-    this.hitV = 0;
+    this.hitK = 0;
+    this.hitW = 0;
+    this.kc = false;
+    this.kb = false;
+    this.comboOn = false;
     this.onKey = function (e) {
       if (self.sfx) self.sfx.unlock();
-      var combo = (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B');
+      var k = e.key,
+        isC = k === 'Control' || k === 'Meta',
+        isB = (k === 'b' || k === 'B') && !e.altKey,
+        field = self.inField(e.target);
+      /* Ctrl (or Cmd on a Mac) and B each press their own key on screen. Together they fire. */
+      if (!e.repeat && !field) {
+        if (isC) self.kc = true;
+        if (isB) self.kb = true;
+        if (isC || isB) self.holdLogo();
+      }
+      var combo = (isB && (e.ctrlKey || e.metaKey)) || (isC && self.kb && !field);
       if (combo) {
-        e.preventDefault();
-        if (!e.repeat) {
+        if (isB) e.preventDefault();
+        if (!e.repeat && !self.comboOn) {
+          self.comboOn = true;
           self.keyStamp(e);
           self.snd('keyDown', 1, 0.78);
+          self.ctrlB();
         }
-        self.ctrlB();
         return;
       }
-      if (e.repeat || self.inField(e.target)) return;
+      if (e.repeat || field) return;
       /* A shortcut that belongs to the browser (copy, reload, new tab): stay out of its way. */
-      if ((e.ctrlKey || e.metaKey) && e.key !== 'Control' && e.key !== 'Meta') return;
+      if ((e.ctrlKey || e.metaKey) && !isC) return;
       if (!self.keyLabel(e)) return;
       self.keyStamp(e);
       self.snd('keyDown', 0.9, self.keyPitch(e));
     };
     this.onKeyUp = function (e) {
+      var k = e.key,
+        isC = k === 'Control' || k === 'Meta';
+      if (isC || k === 'b' || k === 'B') {
+        if (isC) self.kc = false;
+        /* A Mac never reports B coming up while Cmd is held, so letting go of Cmd releases both. */
+        if (k === 'Meta' || !isC) self.kb = false;
+        self.comboOn = false;
+        self.holdLogo();
+      }
       if (self.inField(e.target)) return;
       if (!self.keyLabel(e)) return;
       self.snd('keyUp', 0.9, self.keyPitch(e));
+    };
+    this.onBlur = function () {
+      self.kc = self.kb = self.comboOn = false;
+      self.holdLogo();
+    };
+    this.onNavClick = function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var id = a.getAttribute('href').slice(1),
+        r = self.el.root;
+      if (!id || !r || !/^[\w-]+$/.test(id) || !r.querySelector('#' + id)) return;
+      e.preventDefault();
+      self.cbT = 0;
+      self.jumpTo(id);
+      try {
+        window.history.replaceState(null, '', '#' + id);
+      } catch (err) {}
     };
     this.onTapUp = function () {
       if (!self.tapDown) return;
@@ -619,6 +661,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     window.addEventListener('resize', this.onResize);
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('blur', this.onBlur);
     window.addEventListener('pointerup', this.onTapUp);
     this.sfx = new Sfx();
     if (!this.sfx.on) this.setState({ sound: false });
@@ -659,6 +702,7 @@ export default class CtrlBuild extends React.Component<any, any> {
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('keydown', this.onKey);
     window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('blur', this.onBlur);
     window.removeEventListener('pointerup', this.onTapUp);
     if (this.sfx) this.sfx.close();
     this.sfx = null;
@@ -862,7 +906,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       if (b.y + b.h > H) {
         b.y = H - b.h;
         if (b.vy > 0) {
-          if (b.vy > this.hitV) this.hitV = b.vy;
+          if (b.vy > this.hitW) this.hitW = b.vy;
           b.vy = b.vy > 90 ? -b.vy * e : 0;
         }
         b.ground = true;
@@ -873,11 +917,17 @@ export default class CtrlBuild extends React.Component<any, any> {
       }
       if (b.x < 0) {
         b.x = 0;
-        if (b.vx < 0) b.vx = -b.vx * 0.5;
+        if (b.vx < 0) {
+          if (-b.vx > this.hitW) this.hitW = -b.vx;
+          b.vx = -b.vx * 0.5;
+        }
       }
       if (b.x + b.w > W) {
         b.x = W - b.w;
-        if (b.vx > 0) b.vx = -b.vx * 0.5;
+        if (b.vx > 0) {
+          if (b.vx > this.hitW) this.hitW = b.vx;
+          b.vx = -b.vx * 0.5;
+        }
       }
     }
     for (it = 0; it < 4; it++) {
@@ -899,7 +949,7 @@ export default class CtrlBuild extends React.Component<any, any> {
             C.x += (dx * ox * ic) / sum;
             var rv = (C.vx - A.vx) * dx;
             if (rv < 0) {
-              if (-rv > this.hitV) this.hitV = -rv;
+              if (-rv > this.hitK) this.hitK = -rv;
               var jx = (-(1 + e) * rv) / sum;
               A.vx -= jx * ia * dx;
               C.vx += jx * ic * dx;
@@ -910,7 +960,7 @@ export default class CtrlBuild extends React.Component<any, any> {
             C.y += (dy * oy * ic) / sum;
             var rvy = (C.vy - A.vy) * dy;
             if (rvy < 0) {
-              if (-rvy > this.hitV) this.hitV = -rvy;
+              if (-rvy > this.hitK) this.hitK = -rvy;
               var jy = (-(1 + e) * rvy) / sum;
               A.vy -= jy * ia * dy;
               C.vy += jy * ic * dy;
@@ -938,10 +988,12 @@ export default class CtrlBuild extends React.Component<any, any> {
       k.a += (target - k.a) * Math.min(1, dt * (k.ground ? 12 : 4));
       if (k.cool > 0) k.cool -= dt;
     }
-    /* The hardest knock of this step makes a sound, but only while the visitor is playing
-       with the pile: keys settling on their own stay silent. */
-    if (this.hitV > 520 && performance.now() - this.pileHot < 3500) this.snd('clack', (this.hitV - 520) / 1900, undefined, 70);
-    this.hitV = 0;
+    /* Every real knock makes a sound: a clack for key on key, a duller thud for the floor and
+       walls. Keys that are only resting on each other stay under the threshold. */
+    if (this.hitK > 170) this.snd('clack', (this.hitK - 170) / 1900, undefined, 45);
+    if (this.hitW > 190) this.snd('thud', (this.hitW - 190) / 2100, undefined, 45);
+    this.hitK = 0;
+    this.hitW = 0;
   }
   onKeyPointerDown(i, e) {
     if (this.isRM() || !this.state.live) return;
@@ -1441,6 +1493,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       if (sr.bottom > v.top && sr.top < v.top + vh && half > 0)
         this.track.style.transform = 'translate3d(' + (-(Math.max(0, off) % half)).toFixed(1) + 'px,0,0)';
     }
+    var me = this;
     (this.rows || []).forEach(function (row) {
       var r = row.getBoundingClientRect(),
         rc = r.top + r.height / 2 - v.top,
@@ -1458,6 +1511,12 @@ export default class CtrlBuild extends React.Component<any, any> {
       if (lg) {
         lg.classList.toggle('hold-c', t > 0.12);
         lg.classList.toggle('is-pressed', t > 0.28);
+        var hc = t > 0.12,
+          pr = t > 0.28;
+        if (row._pr !== undefined && pr !== row._pr) me.snd(pr ? 'keyDown' : 'keyUp', pr ? 0.75 : 0.6, 0.86, 0);
+        else if (row._hc !== undefined && hc && !row._hc) me.snd('keyDown', 0.45, 1.12, 0);
+        row._pr = pr;
+        row._hc = hc;
       }
     });
     var g = this.sc ? this.showGeom() : null;
@@ -1741,6 +1800,98 @@ export default class CtrlBuild extends React.Component<any, any> {
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
   }
+  /* Every place the page can come to rest, top to bottom: one entry per "viewport". A block that
+   fits is centred in the space under the menu bar; a taller one is stepped through a screen at a
+   time; a pinned section gets one stop per beat (each organizer is its own stop). */
+  viewStops() {
+    var r = this.el.root,
+      sc = this.scroller();
+    if (!r || !sc) return null;
+    var se = document.scrollingElement || document.documentElement,
+      base = sc === se ? 0 : sc.getBoundingClientRect().top;
+    var nav = r.querySelector('.nav'),
+      navH = nav ? nav.offsetHeight : 0,
+      vh = sc === se ? window.innerHeight : sc.clientHeight;
+    var avail = vh - navH,
+      gap = 24,
+      origin = sc.scrollTop + r.getBoundingClientRect().top - base,
+      max = Math.max(0, sc.scrollHeight - sc.clientHeight),
+      out = [];
+    var off = function (el) {
+      var y = 0;
+      while (el && el !== r) {
+        y += el.offsetTop;
+        el = el.offsetParent;
+      }
+      return origin + y;
+    };
+    var frame = function (id, a, b) {
+      var h = b - a;
+      if (h <= avail - gap * 2) {
+        out.push({ id: id, y: a - navH - (avail - h) / 2 });
+        return;
+      }
+      var y = a - navH - gap,
+        last = b - vh + gap,
+        stepv = Math.max(200, avail - gap * 2 - 60);
+      for (; y < last - 60; y += stepv) out.push({ id: id, y: y });
+      out.push({ id: id, y: last });
+    };
+    var pinned = function (id, el, pin, n) {
+      if (!pin || getComputedStyle(pin).position !== 'sticky') return false;
+      var tot = el.offsetHeight - pin.offsetHeight;
+      if (tot < 50) return false;
+      var y0 = off(el) - (parseFloat(getComputedStyle(pin).top) || 0);
+      for (var k = 0; k <= n; k++) out.push({ id: id, y: y0 + (tot * k) / n });
+      return true;
+    };
+    var secs = r.querySelectorAll('main > section'),
+      self = this;
+    Array.prototype.forEach.call(secs, function (el, i) {
+      if (!el.offsetHeight) return;
+      var id = el.id || (i === 0 ? 'top' : ''),
+        top = off(el),
+        cs = getComputedStyle(el);
+      if (i === 0) {
+        out.push({ id: 'top', y: 0 });
+        if (top + el.offsetHeight - vh > 140) out.push({ id: 'top', y: top + el.offsetHeight - vh });
+        return;
+      }
+      if (el === self.el.hz && pinned(id, el, self.el.hzPin, 3)) return;
+      if (el === self.el.show && pinned(id, el, self.el.pin, 2)) return;
+      var a = top + (parseFloat(cs.paddingTop) || 0),
+        b = top + el.offsetHeight - (parseFloat(cs.paddingBottom) || 0);
+      var rows = id === 'what' ? self.rows || [] : [];
+      if (rows.length) {
+        var r0 = off(rows[0]);
+        frame(id, a, r0 + rows[0].offsetHeight);
+        for (var k = 1; k < rows.length; k++) {
+          var ry = off(rows[k]);
+          frame(id, ry, ry + rows[k].offsetHeight);
+        }
+        return;
+      }
+      frame(id, a, b);
+    });
+    out.push({ id: 'foot', y: max });
+    out.forEach(function (s) {
+      s.y = Math.round(Math.min(max, Math.max(0, s.y)));
+    });
+    out.sort(function (p, q) {
+      return p.y - q.y;
+    });
+    return out.filter(function (s, i) {
+      return i === 0 || s.y - out[i - 1].y > 30;
+    });
+  }
+  scrollToY(sc, y) {
+    try {
+      sc.scrollTo({ top: y, behavior: this.isRM() ? 'auto' : 'smooth' });
+    } catch (err) {
+      sc.scrollTop = y;
+    }
+  }
+  /* Ctrl+B: press the keys, then move on by one viewport. Only the very end goes back to the top. */
   ctrlB() {
     var self = this;
     this.pressGhosts();
@@ -1752,62 +1903,40 @@ export default class CtrlBuild extends React.Component<any, any> {
         el.classList.remove('is-pressed');
       }, 320);
     });
-    var r = this.el.root,
-      sc = this.scroller();
-    if (!r || !sc) {
+    var sc = this.scroller(),
+      st = this.viewStops();
+    if (!sc || !st) {
       this.jumpTo('what');
       return;
     }
     this.sc = sc;
-    var se = document.scrollingElement || document.documentElement,
-      base = sc === se ? 0 : sc.getBoundingClientRect().top;
-    var v = this.view(),
-      nav = r.querySelector('.nav'),
-      navH = nav ? nav.offsetHeight : 0;
-    var origin = sc.scrollTop + r.getBoundingClientRect().top - base,
-      max = Math.max(0, sc.scrollHeight - sc.clientHeight),
-      stops = [];
-    ['what', 'challenges', 'schedule', 'tracks', 'prizes', 'sponsors', 'faq', 'clubs', 'notify'].forEach(function (id) {
-      var el = r.querySelector('#' + id);
-      if (!el) return;
-      stops.push(origin + el.offsetTop - navH + 1);
-      if (id === 'what')
-        (self.rows || []).forEach(function (row) {
-          var a = row.getBoundingClientRect(),
-            b = el.getBoundingClientRect();
-          stops.push(origin + el.offsetTop + (a.top - b.top) + a.height / 2 - navH - (v.h - navH) / 2);
-        });
-    });
-    stops.push(max);
-    stops = stops
-      .map(function (y) {
-        return Math.min(max, Math.max(0, y));
-      })
-      .sort(function (a, b) {
-        return a - b;
-      });
     var now = performance.now(),
-      recent = !!this.cbT && now - this.cbT < 1400 && this.cbY != null;
-    var cur = recent ? this.cbY : sc.scrollTop,
+      recent = !!this.cbT && now - this.cbT < 1400 && this.cbY != null,
+      cur = recent ? this.cbY : sc.scrollTop,
       next = null;
-    for (var i = 0; i < stops.length; i++) {
-      if (stops[i] > cur + 12) {
-        next = stops[i];
+    for (var i = 0; i < st.length; i++)
+      if (st[i].y > cur + 12) {
+        next = st[i].y;
         break;
       }
-    }
     if (next === null) next = 0;
     this.cbT = now;
     this.cbY = next;
     var go = function () {
-      try {
-        sc.scrollTo({ top: next, behavior: self.isRM() ? 'auto' : 'smooth' });
-      } catch (err) {
-        sc.scrollTop = next;
-      }
+      self.scrollToY(sc, next);
     };
     if (recent || this.isRM()) go();
     else setTimeout(go, 180);
+  }
+  /* The Ctrl and B keys on screen follow the real ones, one at a time. */
+  holdLogo() {
+    var self = this;
+    ['navLogo', 'heroLogo', 'footLogo'].forEach(function (k) {
+      var el = self.el[k];
+      if (!el) return;
+      el.classList.toggle('hold-c', !!self.kc);
+      el.classList.toggle('hold-b', !!self.kb);
+    });
   }
   glide(sc, to) {
     if (this.isRM()) {
@@ -1833,17 +1962,14 @@ export default class CtrlBuild extends React.Component<any, any> {
     var t = r.querySelector('#' + id);
     if (!t) return;
     var sc = this.scroller(),
-      nav = r.querySelector('.nav'),
-      navH = nav ? nav.offsetHeight : 0;
-    if (sc) {
-      var se = document.scrollingElement || document.documentElement;
-      var base = sc === se ? 0 : sc.getBoundingClientRect().top;
-      var y = sc.scrollTop + t.getBoundingClientRect().top - base - (id === 'top' ? 0 : navH) + 1;
-      try {
-        sc.scrollTo({ top: id === 'top' ? 0 : y, behavior: this.isRM() ? 'auto' : 'smooth' });
-      } catch (err) {
-        sc.scrollTop = y;
-      }
+      st = sc ? this.viewStops() : null;
+    if (sc && st) {
+      var hit = st.filter(function (s) {
+        return s.id === id;
+      })[0];
+      if (id === 'top') this.scrollToY(sc, 0);
+      else if (hit) this.scrollToY(sc, hit.y);
+      else if (t.scrollIntoView) t.scrollIntoView({ block: 'center', behavior: this.isRM() ? 'auto' : 'smooth' });
     }
     var h = id === 'top' ? this.el.heroLogo : t.querySelector('h2');
     if (h && h.focus) {
@@ -1954,6 +2080,7 @@ export default class CtrlBuild extends React.Component<any, any> {
       setFootLogo: this.setFootLogo,
       onKey: this.onKey,
       onTap: this.onTap,
+      onNavClick: this.onNavClick,
       pressLogo: this.pressLogo,
       pressHome: this.pressHome,
       toTop: this.toTop,
@@ -2125,7 +2252,7 @@ export default class CtrlBuild extends React.Component<any, any> {
   render() {
     const v = this.renderVals();
     return (
-      <div className={`cb ${v.rootClass}`} ref={v.setRoot} tabIndex={-1} onPointerDown={v.onTap}>
+      <div className={`cb ${v.rootClass}`} ref={v.setRoot} tabIndex={-1} onPointerDown={v.onTap} onClick={v.onNavClick}>
         <div className="backdrop" aria-hidden="true">
           <i style={{ left: '4%', width: '150px', height: '96px' }} data-f="0.1" data-b="0.08"></i>
           <i style={{ left: '22%', width: '64px', height: '64px' }} data-f="0.32" data-b="0.55"></i>
