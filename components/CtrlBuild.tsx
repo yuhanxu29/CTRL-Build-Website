@@ -4097,7 +4097,7 @@ export default class CtrlBuild extends React.Component<any, any> {
             </div>
             <div className="kb-wrap" data-kbw>
               <div className="kb-stage" data-kbs>
-                <div className="kbd" data-kb>
+                <div className="spboard" data-kb>
                   {v.evRows.map((row, r) => (
                     <div className="kb-row" key={r}>
                       {r === 4 && (
